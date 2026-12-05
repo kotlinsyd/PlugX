@@ -1,24 +1,34 @@
 // PlavioPlug — MalluMV (standalone on-device scraper)
-// Port of the PlavioHD MalluMV lane (mallumv.asia), server-free:
+// Port of the PlavioHD MalluMV lane, server-free. The site moved
+// from mallumv.asia to mallumv.study (the old domain 301s there);
+// page shapes are unchanged:
 //   GET https://api.themoviedb.org/3/movie/<tmdbId>?api_key=<public key>
 //       -> title + year (TMDB key below is the public community key
 //          from the kit's 4khdhub.js example — Tapframe's public key)
-//   GET https://mallumv.asia/search.php?q=<title>
+//   GET https://mallumv.study/search.php?q=<title>
 //       -> movie page link  movie/<id>/<slug>.xhtml  (title+year matched)
 //   GET movie page -> /internal/<n>/<id>/<file>.xhtml links (one per
 //       quality: 480p / 720p / 1080p / 4K, label carries size)
-//   GET each internal page -> PixelDrain link  https://pixeldrain.dev/u/<id>
-//       -> direct file  https://pixeldrain.dev/api/file/<id>?download
-// PixelDrain serves the raw file with no special headers (206 + EBML
-// verified on Bandra 2023, 1080p MKV, 2.3 GB). Other hosts on the
-// internal pages (HubCloud via gamerxyt — dead from this seat;
-// GDFlix — Cloudflare challenge; DriveNext — 403) are skipped.
+//   GET each internal page -> host links. PixelDrain no longer
+//       appears on the internal pages themselves; the carrying
+//       host is now HubCloud, resolved the way the sibling plugs
+//       (MoviesDrive / 4KHDHub) resolve it:
+//         hubcloud.mov/video/<id> page -> its gamerxyt.com
+//         hubcloud.php link -> the GamerX page's download rows
+//         (PixelServer -> pixeldrain.dev/api/file/<id>?download,
+//          the 10Gbps instant row -> its redirect target, FSL rows
+//          direct). A direct PixelDrain link on an internal page
+//       is still honoured if one ever appears again.
+// PixelDrain serves the raw file with no special headers (206 +
+// EBML verified on Bandra 2023, 1080p MKV, 2.3 GB). Other hosts on
+// the internal pages (GDFlix — Cloudflare challenge; FilePress;
+// GoFile) are skipped.
 // Catalogue is Malayalam / Tamil / South Indian focused; English and
 // Hindi titles are usually absent, so movie-only, no tv claim.
 
 var TMDB_API_KEY = "439c478a771f35c05022f9feabcca01c"; // public key from the kit's 4khdhub.js example (Tapframe)
 var TMDB_BASE = "https://api.themoviedb.org/3";
-var BASE = "https://mallumv.asia";
+var BASE = "https://mallumv.study";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 var FETCH_HEADERS = { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" };
 var PLAYBACK_HEADERS = { "User-Agent": UA };
@@ -64,6 +74,82 @@ function sizeBytes(label) {
   if (!m) return 0;
   var n = parseFloat(m[1]);
   return m[2].toUpperCase() === "GB" ? Math.round(n * 1024 * 1024 * 1024) : Math.round(n * 1024 * 1024);
+}
+
+/** Fetch following redirects; resolves { text, url } (final URL) or null. */
+function fetchFollow(url, referer) {
+  var headers = { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" };
+  if (referer) headers.Referer = referer;
+  return fetch(url, { redirect: "follow", headers: headers })
+    .then(function (r) {
+      if (!r.ok) return null;
+      return r.text().then(function (t) { return { text: t, url: r.url || url }; });
+    })
+    .catch(function () { return null; });
+}
+
+/**
+ * The GamerX page's download rows -> direct file URLs. Mirrors the
+ * sibling plugs' HubCloud extraction: PixelServer rows become
+ * PixelDrain api/file URLs, the 10Gbps / instant row is followed to
+ * its redirect target, FSL rows are direct.
+ */
+function extractGamerX(html, pageUrl) {
+  var $ = require("cheerio").load(html);
+  var pxlMatch = html.match(/var\s+pxl\s*=\s*["']([^"']+)["']/);
+  var blocked = ["tinyurl", "telegram", "hubcloud.cx/tg", "hubcloud.foo/tg"];
+  var jobs = [];
+  $("a[href]").each(function (_i, el) {
+    var link = $(el).attr("href") || "";
+    var text = ($(el).text() || "").toLowerCase().replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (!link || !/^https?:\/\//i.test(link)) return;
+    for (var b = 0; b < blocked.length; b++) { if (link.indexOf(blocked[b]) !== -1) return; }
+    if (link.indexOf("negn6f") !== -1 && pxlMatch) link = pxlMatch[1];
+    if (text.indexOf("pixel") !== -1 || link.indexOf("pixeldrain") !== -1) {
+      var mm = link.match(/pixeldrain\.dev\/u\/([A-Za-z0-9]+)/);
+      if (mm) jobs.push(Promise.resolve("https://pixeldrain.dev/api/file/" + mm[1] + "?download"));
+      else jobs.push(Promise.resolve(link));
+      return;
+    }
+    if (text.indexOf("fsl") !== -1) { jobs.push(Promise.resolve(link)); return; }
+    if (text.indexOf("download") !== -1 && (text.indexOf("10gbps") !== -1 || text.indexOf("instant") !== -1)) {
+      jobs.push(fetchFollow(link, pageUrl).then(function (res) {
+        var u = res ? res.url : link;
+        if (u.indexOf("link=") !== -1) u = u.split("link=")[1];
+        return /^https?:\/\//i.test(u) ? u : null;
+      }));
+      return;
+    }
+  });
+  return Promise.all(jobs).then(function (urls) {
+    return urls.filter(function (u) { return !!u; });
+  });
+}
+
+/**
+ * hubcloud.mov/video/<id> page -> its gamerxyt hubcloud.php link ->
+ * the GamerX page -> direct file URLs (see extractGamerX).
+ */
+function resolveHubCloud(hubUrl, referer) {
+  return fetchFollow(hubUrl, referer).then(function (first) {
+    if (!first) return [];
+    if (/gamerxyt\.com/i.test(first.url)) return extractGamerX(first.text, first.url);
+    var $ = require("cheerio").load(first.text);
+    var php = $("a[href*='hubcloud.php']").attr("href") || $("#download").attr("href") || "";
+    if (!php) {
+      var vm = first.text.match(/var url = ['"]([^'"]+)['"]/);
+      if (vm) php = vm[1];
+    }
+    if (!php) return [];
+    if (php.indexOf("http") !== 0) {
+      var uo = new URL(first.url);
+      php = uo.protocol + "//" + uo.hostname + "/" + php.replace(/^\//, "");
+    }
+    return fetchFollow(php, first.url).then(function (second) {
+      if (!second) return [];
+      return extractGamerX(second.text, second.url);
+    });
+  }).catch(function () { return []; });
 }
 
 function getStreams(tmdbId, mediaType, season, episode) {
@@ -113,42 +199,61 @@ function getStreams(tmdbId, mediaType, season, episode) {
           var picked = internals.slice(0, 4);
           return Promise.all(picked.map(function (it) {
             return fetchText(it.url).then(function (inner) {
-              if (!inner) return null;
+              if (!inner) return [];
               var $$$ = require("cheerio").load(inner);
-              var pd = null;
+              // Direct PixelDrain on the internal page itself —
+              // gone from the new domain today, kept as a fallback
+              // if it ever appears again.
+              var direct = [];
               $$$("a[href*='pixeldrain.dev/u/']").each(function (_i, el) {
-                if (pd) return;
                 var href = $$$(el).attr("href") || "";
                 var mm = href.match(/pixeldrain\.dev\/u\/([A-Za-z0-9]+)/);
-                if (mm) pd = mm[1];
+                if (mm) direct.push("https://pixeldrain.dev/api/file/" + mm[1] + "?download");
               });
-              if (!pd) return null;
-              // House row format (display-only): name carries title,
-              // year, plug and quality; title carries quality + size
-              // when the site label gives one. No per-row language,
-              // filename or extension is known (PixelDrain file id
-              // only), so those parts are left out. size is set only
-              // when the label really carries one (never 0).
-              var ql = qualityLabel(it.quality);
-              var bytes = sizeBytes(it.label);
-              var row = {
-                name: (title + " " + (year || "") + " MalluMV " + ql).replace(/\s+/g, " ").trim(),
-                title: "📺 " + ql + (bytes > 0 ? "  |  💾 " + humanSize(bytes) : ""),
-                url: "https://pixeldrain.dev/api/file/" + pd + "?download",
-                quality: ql,
-                headers: PLAYBACK_HEADERS
-              };
-              if (bytes > 0) row.size = bytes;
-              return row;
+              var chain;
+              if (direct.length) {
+                chain = Promise.resolve(direct);
+              } else {
+                var hub = null;
+                $$$("a[href*='hubcloud.']").each(function (_i, el) {
+                  if (hub) return;
+                  var href = $$$(el).attr("href") || "";
+                  if (/^https?:\/\//i.test(href)) hub = href;
+                });
+                chain = hub ? resolveHubCloud(hub, it.url) : Promise.resolve([]);
+              }
+              return chain.then(function (found) {
+                // House row format (display-only): name carries
+                // title, year, plug and quality; title carries
+                // quality + size when the site label gives one. No
+                // per-row language, filename or extension is known,
+                // so those parts are left out. size is set only
+                // when the label really carries one (never 0).
+                var ql = qualityLabel(it.quality);
+                var bytes = sizeBytes(it.label);
+                return found.map(function (u) {
+                  var row = {
+                    name: (title + " " + (year || "") + " MalluMV " + ql).replace(/\s+/g, " ").trim(),
+                    title: "📺 " + ql + (bytes > 0 ? "  |  💾 " + humanSize(bytes) : ""),
+                    url: u,
+                    quality: ql,
+                    headers: PLAYBACK_HEADERS
+                  };
+                  if (bytes > 0) row.size = bytes;
+                  return row;
+                });
+              });
             });
-          })).then(function (rows) {
+          })).then(function (rowSets) {
             var seen = {};
             var out = [];
-            rows.forEach(function (r) {
-              if (!r || !/^https:\/\//i.test(r.url)) return;
-              if (seen[r.url]) return;
-              seen[r.url] = true;
-              out.push(r);
+            rowSets.forEach(function (rows) {
+              (rows || []).forEach(function (r) {
+                if (!r || !/^https:\/\//i.test(r.url)) return;
+                if (seen[r.url]) return;
+                seen[r.url] = true;
+                out.push(r);
+              });
             });
             return out;
           });
