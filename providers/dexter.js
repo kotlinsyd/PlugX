@@ -1,26 +1,29 @@
 // PlavioPlug — Dexter (standalone on-device scraper)
 // Port of the PlavioHD Dexter lane (dexter.pw). TMDB-keyed, plain
 // fetches only — no signing, no JS execution, no Plavio server:
-//   GET https://dexter.pw/api/s/{serverId}/movie/{tmdbId}?v=3
-//   GET https://dexter.pw/api/s/{serverId}/tv/{tmdbId}/{s}/{e}?v=3
-// for server ids [21, 1, 2, 3, 4, 5]. All six requests fire up
-// front, then the FIRST server (in that order) whose answer is
-// an HLS master playlist wins. Variants are read from the
-// master's RESOLUTION tags and resolved against the playlist's
-// effective origin (the recipe's own resolve rule).
-// Quality rule (the source's own hard floor): width >= 3840 or
-// height >= 2160 -> 2160p, width >= 1920 or height >= 1080 ->
-// 1080p, anything below is dropped — nothing sub-1080 is served.
+//   GET https://dexter.pw/api/downloads/movie/{tmdbId}
+//   GET https://dexter.pw/api/downloads/tv/{tmdbId}/{s}/{e}
+// Each answers {"source": "a.111477.xyz", "folder": "<autoindex
+// folder URL>"} (folder is null when the title is not carried).
+// The folder is an autoindex page whose entry rows carry
+// data-name / data-url / size; rows are direct video files.
+// (The plug's original /api/s/{serverId}/… playlist API is gone
+// — every server id 404s — so the fetch layer rides the
+// downloads API the site's own current frontend uses.)
+// Quality rule (the source's own hard floor): the quality token
+// is read from the filename — 2160p (or 4K/UHD) and 1080p are
+// served, anything below is dropped — nothing sub-1080 is
+// served. TV rows are filtered to the requested SxxEyy.
 // Playback headers: desktop UA + dexter.pw Referer/Origin on
 // every row. HTTPS only, deduped, best first.
-// Note: dexter.pw has historically answered a Cloudflare
-// challenge from datacenter egress IPs; that is an IP fence at
-// the source, not a server dependency — on a user's own device
-// connection the plain fetch is the whole chain.
+// Note: the file host behind the folders has historically
+// answered a Cloudflare challenge from datacenter egress IPs;
+// that is an IP fence at the source, not a server dependency —
+// on a user's own device connection the plain fetch is the
+// whole chain.
 
 var BASE = "https://dexter.pw";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
-var SERVER_IDS = [21, 1, 2, 3, 4, 5];
 var FETCH_HEADERS = {
   "User-Agent": UA,
   "Referer": BASE + "/",
@@ -72,70 +75,73 @@ function parseSize(str) {
   var mult = u === 'KB' ? 1024 : u === 'MB' ? 1024 * 1024 : u === 'GB' ? 1024 * 1024 * 1024 : 1024 * 1024 * 1024 * 1024;
   return Math.round(n * mult);
 }
-function fetchPlaylist(url) {
+function formatSize(bytes) {
+  if (!bytes || bytes <= 0) return null;
+  var gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return (Math.round(gb * 10) / 10) + " GB";
+  var mb = bytes / (1024 * 1024);
+  return Math.round(mb) + " MB";
+}
+
+/** Fetch JSON, never throws — null on any failure. */
+function fetchJson(url) {
   return fetch(url, { redirect: "follow", headers: FETCH_HEADERS })
     .then(function (r) {
       if (!r.ok) return null;
-      return r.text().then(function (text) {
-        return { text: text, effectiveUrl: r.url || url };
-      });
+      return r.json().catch(function () { return null; });
     })
     .catch(function () { return null; });
 }
 
-/** The recipe's quality rule: 2160p / 1080p by RESOLUTION, or not served. */
-function toQuality(width, height) {
-  if (width >= 3840 || height >= 2160) return 2160;
-  if (width >= 1920 || height >= 1080) return 1080;
+/** Fetch text, never throws — null on any failure. */
+function fetchText(url, headers) {
+  return fetch(url, { redirect: "follow", headers: headers || FETCH_HEADERS })
+    .then(function (r) {
+      if (!r.ok) return null;
+      return r.text().catch(function () { return null; });
+    })
+    .catch(function () { return null; });
+}
+
+/** The filename quality rule: 2160 / 1080, or not served. */
+function qualityFromName(name) {
+  var n = String(name || "");
+  if (/2160p/i.test(n) || /\b4k\b/i.test(n) || /\buhd\b/i.test(n)) return 2160;
+  if (/1080p/i.test(n)) return 1080;
   return 0;
 }
 
-/** The recipe's URL rule: absolute URLs pass through; relative
- * ones resolve against the playlist's origin. */
-function resolveUrl(path, baseUrl) {
-  try {
-    if (path.indexOf("http://") === 0 || path.indexOf("https://") === 0) return path;
-    var base = new URL(baseUrl && baseUrl.indexOf("http") === 0 ? baseUrl : BASE);
-    return new URL(path, base.origin).href;
-  } catch (e) {
-    return null;
+function pad2(n) {
+  n = parseInt(n, 10);
+  return (n < 10 ? "0" : "") + n;
+}
+
+/**
+ * Parse the autoindex folder page. Entry rows look like:
+ *   <tr data-entry="true" data-name="…" data-url="/movies/…/file.mkv">
+ *     … <td class="size" data-sort="5662935720">5.3 GB</td> …
+ * Returns [{name, url, sizeBytes}] with url absolute.
+ */
+function parseFolder(html, folderUrl) {
+  var out = [];
+  var chunks = String(html || "").split('<tr data-entry="true"');
+  for (var i = 1; i < chunks.length; i++) {
+    var chunk = chunks[i];
+    var end = chunk.indexOf("</tr>");
+    if (end >= 0) chunk = chunk.slice(0, end);
+    var nm = chunk.match(/data-name="([^"]+)"/);
+    var um = chunk.match(/data-url="([^"]+)"/);
+    if (!nm || !um) continue;
+    var name = nm[1];
+    if (!/\.(mkv|mp4|avi)$/i.test(name)) continue;
+    var sizeM = chunk.match(/class="size"\s+data-sort="(\d+)"/);
+    var sizeBytes = sizeM ? parseInt(sizeM[1], 10) : 0;
+    var abs = null;
+    try { abs = new URL(um[1], folderUrl).href; } catch (e) { abs = null; }
+    if (!abs || !/^https:\/\//i.test(abs)) continue;
+    out.push({ name: name, url: abs, sizeBytes: sizeBytes });
   }
-}
-
-function parseMasterPlaylist(text, baseUrl) {
-  var lines = String(text || "").split("\n")
-    .map(function (l) { return l.replace(/^\s+|\s+$/g, ""); })
-    .filter(Boolean);
-  var streams = [];
-  for (var i = 0; i < lines.length - 1; i++) {
-    var info = lines[i];
-    if (info.indexOf("#EXT-X-STREAM-INF") !== 0) continue;
-    var next = lines[i + 1];
-    if (next.charAt(0) === "#") continue;
-    var res = info.match(/RESOLUTION=(\d+)x(\d+)/);
-    if (!res) continue;
-    var quality = toQuality(parseInt(res[1], 10), parseInt(res[2], 10));
-    if (!quality) continue;
-    var absolute = resolveUrl(next, baseUrl);
-    if (!absolute) continue;
-    streams.push({ url: absolute, quality: quality });
-  }
-  return streams;
-}
-
-function fetchFromServer(serverId, tmdbId, apiType, season, episode) {
-  var url = BASE + "/api/s/" + serverId + "/" + apiType + "/" + tmdbId;
-  if (apiType === "tv") url += "/" + season + "/" + episode;
-  url += "?v=3";
-  return fetchPlaylist(url).then(function (got) {
-    if (!got || !got.text || got.text.indexOf("#EXTM3U") < 0) return [];
-    var effectiveBase = got.effectiveUrl && got.effectiveUrl.indexOf("http") === 0 ? got.effectiveUrl : url;
-    return parseMasterPlaylist(got.text, effectiveBase);
-  });
-}
-
-function qualityLabel(q) {
-  return q >= 2160 ? "4K" : q + "p";
+  return out;
 }
 
 function getStreams(tmdbId, mediaType, season, episode) {
@@ -146,37 +152,48 @@ function getStreams(tmdbId, mediaType, season, episode) {
   console.log("[Dexter] Fetching " + apiType + " " + tmdbId +
     (apiType === "tv" ? " S" + season + "E" + episode : ""));
 
-  // The recipe starts every server request, then reads them in
-  // order and keeps the first non-empty answer.
-  return Promise.all(SERVER_IDS.map(function (id) {
-    return fetchFromServer(id, tmdbId, apiType, season, episode);
-  })).then(function (results) {
-    var found = [];
-    for (var i = 0; i < results.length; i++) {
-      if (results[i] && results[i].length > 0) { found = results[i]; break; }
-    }
-    var seen = {};
-    var out = [];
-    found.forEach(function (s) {
-      if (!/^https:\/\//i.test(s.url)) return;
-      if (seen[s.url]) return;
-      seen[s.url] = true;
-      var q = normQuality(qualityLabel(s.quality));
-      var ext = extOf(s.url, "m3u8");
-      out.push({
-        name: "Dexter" + (q ? " " + q : ""),
-        title: houseTitle([q ? "📺 " + q : null, ext ? "🎞️ " + ext : null]),
-        url: s.url,
-        quality: q,
-        headers: PLAYBACK_HEADERS
+  var apiUrl = BASE + "/api/downloads/" + apiType + "/" + tmdbId;
+  if (apiType === "tv") apiUrl += "/" + season + "/" + episode;
+
+  return fetchJson(apiUrl).then(function (info) {
+    if (!info || !info.folder) return [];
+    var folderUrl = String(info.folder);
+    // The folder lives on the file host; fetch it with a plain UA
+    // (the index is a static page — no dexter session involved).
+    return fetchText(folderUrl, { "User-Agent": UA }).then(function (html) {
+      if (!html) return [];
+      var files = parseFolder(html, folderUrl);
+      var epPat = null;
+      if (apiType === "tv") {
+        epPat = new RegExp("S" + pad2(season) + "E" + pad2(episode) + "\\b", "i");
+      }
+      var seen = {};
+      var rows = [];
+      files.forEach(function (f) {
+        if (epPat && !epPat.test(f.name)) return;
+        var q = qualityFromName(f.name);
+        if (!q) return; // the ≥1080p floor
+        if (seen[f.url]) return;
+        seen[f.url] = true;
+        rows.push({ file: f, quality: q });
+      });
+      rows.sort(function (a, b) {
+        if (b.quality !== a.quality) return b.quality - a.quality;
+        return (b.file.sizeBytes || 0) - (a.file.sizeBytes || 0);
+      });
+      return rows.map(function (r) {
+        var q = normQuality(r.quality + "p");
+        var ext = extOf(r.file.url, "mkv");
+        var size = formatSize(r.file.sizeBytes);
+        return {
+          name: "Dexter" + (q ? " " + q : ""),
+          title: houseTitle([q ? "📺 " + q : null, ext ? "🎞️ " + ext : null, size ? "💾 " + size : null]),
+          url: r.file.url,
+          quality: q,
+          headers: PLAYBACK_HEADERS
+        };
       });
     });
-    out.sort(function (a, b) {
-      var qa = a.quality === "4K" ? 2160 : parseInt(a.quality, 10) || 0;
-      var qb = b.quality === "4K" ? 2160 : parseInt(b.quality, 10) || 0;
-      return qb - qa;
-    });
-    return out;
   }).catch(function (err) {
     console.error("[Dexter] Error:", err && err.message);
     return [];
