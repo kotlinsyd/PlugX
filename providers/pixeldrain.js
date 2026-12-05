@@ -10,10 +10,22 @@
 //   GET post page -> hubdrive.blog/file/<id> links
 //   GET hubdrive page -> button -> hubcloud.mov/drive/<id>
 //   GET hubcloud page -> var url -> gamerxyt.com/hubcloud.php
-//   GET gamerxyt page -> var pxl = "https://pixeldrain.dev/u/<id>"
-//       (the anchor href is a DECOY that 404s; the JS var holds the
-//       real id — proven on Brawlers 2026)
-//   GET https://pixeldrain.com/api/file/<id>/info (name + size +
+//   GET gamerxyt page -> the download rows. The PixelDrain mirror
+//       that used to sit here (var pxl = "https://pixeldrain.dev/
+//       u/<id>" — the anchor href was a DECOY that 404'd; the JS
+//       var held the real id, proven on Brawlers 2026) is GONE:
+//       HubCloud replaced it with their own routes, so the plug
+//       now takes those (re-pointed 2026-12-05, owner's call):
+//         "Download [Server : 10Gbps]" -> pixel.hubcloud.mov/?id=…
+//             (302 -> a workers.dev file host)
+//         "Download File [<size>]"    -> a *.workers.dev direct
+//       The pxl extraction stays below as a fallback if the
+//       PixelDrain mirror ever returns. Direct rows are verified
+//       with the same Range probe as PixelDrain rows before they
+//       are returned, so a route that does not serve from the
+//       user's own connection simply yields no row.
+//   PixelDrain ids (when present) are confirmed through
+//       GET https://pixeldrain.com/api/file/<id>/info (name + size +
 //       existence: dead ids answer success:false) + Range probe of
 //       https://pixeldrain.dev/api/file/<id>?download (must answer
 //       200/206) -> return only serving rows.
@@ -108,10 +120,13 @@ function cleanName(name) {
     .trim();
 }
 
-// One hubdrive link -> its pixeldrain ids (via hubcloud + gamerxyt).
+// One hubdrive link -> its GamerX-page targets: { ids, directs }
+// where ids are PixelDrain file ids (the retired mirror, fallback)
+// and directs are { url, sizeText } replacement-route rows
+// (pixel.hubcloud.mov 10Gbps link, *.workers.dev file link).
 function resolveHubdrive(hubUrl, referer) {
   return fetchText(hubUrl, { "User-Agent": UA, "Referer": referer }, 20000).then(function (html) {
-    if (!html) return [];
+    if (!html) return { ids: [], directs: [] };
     var hcUrl = null;
     var tagRe = /<a\b[^>]*>/g, m;
     while ((m = tagRe.exec(html)) !== null) {
@@ -119,13 +134,13 @@ function resolveHubdrive(hubUrl, referer) {
       var hm = m[0].match(/href="(https:\/\/hubcloud[^"]+)"/);
       if (hm) { hcUrl = hm[1]; break; }
     }
-    if (!hcUrl) return [];
+    if (!hcUrl) return { ids: [], directs: [] };
     return fetchText(hcUrl, { "User-Agent": UA, "Referer": hubUrl }, 20000).then(function (hcHtml) {
-      if (!hcHtml) return [];
+      if (!hcHtml) return { ids: [], directs: [] };
       var vm = hcHtml.match(/var url = '([^']+)'/);
-      if (!vm) return [];
+      if (!vm) return { ids: [], directs: [] };
       return fetchText(vm[1], { "User-Agent": UA, "Referer": hcUrl }, 20000).then(function (gxHtml) {
-        if (!gxHtml) return [];
+        if (!gxHtml) return { ids: [], directs: [] };
         var seen = {}, ids = [];
         var re = /var pxl\s*=\s*"https:\/\/pixeldrain\.dev\/u\/([A-Za-z0-9]+)"/g, m2;
         while ((m2 = re.exec(gxHtml)) !== null) {
@@ -135,10 +150,27 @@ function resolveHubdrive(hubUrl, referer) {
         while ((m2 = re2.exec(gxHtml)) !== null) {
           if (!seen[m2[1]]) { seen[m2[1]] = true; ids.push(m2[1]); }
         }
-        return ids;
+        // The replacement routes (see header): the 10Gbps anchor
+        // (pixel.hubcloud.mov) and the direct workers.dev file
+        // anchor. Telegram / tinyurl promo rows are skipped.
+        var directs = [], seenU = {};
+        var aRe = /<a\b[^>]*href="(https:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g, am;
+        while ((am = aRe.exec(gxHtml)) !== null) {
+          var href = am[1];
+          var text = (am[2] || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          if (/tinyurl|telegram|hubcloud\.mov\/tg/i.test(href)) continue;
+          var isPixel = /pixel\.hubcloud\.mov/i.test(href);
+          var isWorkerFile = /workers\.dev/i.test(href) && /download/i.test(text);
+          if (!isPixel && !isWorkerFile) continue;
+          if (seenU[href]) continue;
+          seenU[href] = true;
+          var szM = text.match(/\[([\d.]+\s*(?:GB|MB))\]/i);
+          directs.push({ url: href, sizeText: szM ? szM[1].replace(/\s+/g, " ") : "" });
+        }
+        return { ids: ids, directs: directs };
       });
     });
-  }).catch(function () { return []; });
+  }).catch(function () { return { ids: [], directs: [] }; });
 }
 
 function getStreams(tmdbId, mediaType, season, episode) {
@@ -196,19 +228,22 @@ function getStreams(tmdbId, mediaType, season, episode) {
           }
           var picked = links.slice(0, 4);
           return Promise.all(picked.map(function (l) {
-            return resolveHubdrive(l.url, postUrl).then(function (ids) {
-              return { label: l.label, ids: ids };
+            return resolveHubdrive(l.url, postUrl).then(function (res) {
+              return { label: l.label, ids: res.ids || [], directs: res.directs || [] };
             });
           })).then(function (groups) {
             var seenId = {}, ids = [], labelById = {};
+            var directs = [], seenD = {};
             groups.forEach(function (g) {
               (g.ids || []).forEach(function (id) {
                 if (!seenId[id]) { seenId[id] = true; ids.push(id); labelById[id] = g.label; }
               });
+              (g.directs || []).forEach(function (d) {
+                if (!seenD[d.url]) { seenD[d.url] = true; directs.push({ url: d.url, sizeText: d.sizeText, label: g.label }); }
+              });
             });
-            if (!ids.length) return [];
             var use = ids.slice(0, 6);
-            return Promise.all(use.map(function (id) {
+            var pdPromise = Promise.all(use.map(function (id) {
               var dl = "https://pixeldrain.dev/api/file/" + id + "?download";
               return Promise.all([
                 fetchJson("https://pixeldrain.com/api/file/" + id + "/info", { "User-Agent": UA }, 15000),
@@ -244,7 +279,39 @@ function getStreams(tmdbId, mediaType, season, episode) {
                 if (bytes > 0) row.size = bytes;
                 return row;
               });
-            })).then(function (rows) {
+            }));
+            // Replacement-route rows: same serving discipline as
+            // the PixelDrain rows — a direct link is returned only
+            // when the Range probe answers 2xx from this connection.
+            var directPromise = Promise.all(directs.slice(0, 6).map(function (d) {
+              return probeOk(d.url).then(function (serves) {
+                if (!serves) return null;
+                var q = qualityOf(d.label);
+                var ql = q ? qualityLabel(q) : "";
+                var bytes = 0;
+                var szM = String(d.sizeText || "").match(/([\d.]+)\s*(GB|MB)/i);
+                if (szM) {
+                  var n = parseFloat(szM[1]);
+                  bytes = Math.round(n * (szM[2].toUpperCase() === "GB" ? 1024 * 1024 * 1024 : 1024 * 1024));
+                }
+                var parts = [];
+                if (ql) parts.push("📺 " + ql);
+                if (bytes > 0) parts.push("💾 " + humanSize(bytes));
+                var clean = cleanName(d.label);
+                if (clean) parts.push("ℹ️ " + clean);
+                var row = {
+                  name: (title + " " + (year || "") + " PixelDrain" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim(),
+                  url: d.url,
+                  headers: PLAYBACK_HEADERS
+                };
+                if (parts.length) row.title = parts.join("  |  ");
+                if (ql) row.quality = ql;
+                if (bytes > 0) row.size = bytes;
+                return row;
+              });
+            }));
+            return Promise.all([pdPromise, directPromise]).then(function (pair) {
+              var rows = pair[0].concat(pair[1]);
               var seenUrl = {}, out = [];
               rows.forEach(function (r) {
                 if (!r || !/^https:\/\//i.test(r.url)) return;
