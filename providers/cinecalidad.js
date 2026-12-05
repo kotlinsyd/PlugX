@@ -427,17 +427,85 @@ function resolve4(embedUrl) {
   return __async(this, null, function* () {
     try {
       console.log(`[Vimeos] Resolviendo: ${embedUrl}`);
-      const resp = yield fetch(embedUrl, {
+      // vimeos.net now gates the embed behind an auto-submit form:
+      // the GET must look like a browser iframe load from the
+      // embedding site (a vimeos self-referer gets a 403 on the
+      // POST), and the form's hidden fields must be POSTed back
+      // with the session cookies before the player page is served.
+      const jar = {};
+      const jarHarvest = (resp) => {
+        try {
+          let raw = [];
+          if (typeof resp.headers.getSetCookie === "function")
+            raw = resp.headers.getSetCookie() || [];
+          else {
+            const combined = resp.headers.get("set-cookie");
+            if (combined) raw = [combined];
+          }
+          raw.forEach((cookie) => {
+            const pair = String(cookie).split(";")[0].split("=");
+            if (pair.length >= 2)
+              jar[pair[0].trim()] = pair.slice(1).join("=").trim();
+          });
+        } catch (e) {}
+      };
+      const jarHeader = () => Object.keys(jar).map((k) => k + "=" + jar[k]).join("; ");
+      let resp = yield fetch(embedUrl, {
         headers: {
           "User-Agent": UA5,
-          "Referer": "https://vimeos.net/",
-          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          "Referer": `${HOST}/`,
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Sec-Fetch-Dest": "iframe",
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-Site": "cross-site"
         },
         redirect: "follow"
       });
       if (!resp.ok)
         throw new Error(`HTTP ${resp.status}`);
-      const data = yield resp.text();
+      jarHarvest(resp);
+      let data = yield resp.text();
+      if (data.includes("pg_challenge") || data.includes("pg_credential")) {
+        const fields = {};
+        const inputRe = /<input\b[^>]*>/gi;
+        let im;
+        while ((im = inputRe.exec(data)) !== null) {
+          const tag = im[0];
+          if (!/type\s*=\s*["']hidden["']/i.test(tag))
+            continue;
+          const nameM = tag.match(/name\s*=\s*"([^"]+)"/i) || tag.match(/name\s*=\s*'([^']+)'/i);
+          const valM = tag.match(/value\s*=\s*"([^"]*)"/i) || tag.match(/value\s*=\s*'([^']*)'/i);
+          if (nameM)
+            fields[nameM[1]] = valM ? valM[1] : "";
+        }
+        if (fields.op && fields.file_code) {
+          const gateUrl = resp.url || embedUrl;
+          const body = Object.keys(fields).map((k) => encodeURIComponent(k) + "=" + encodeURIComponent(fields[k])).join("&");
+          const postHeaders = {
+            "User-Agent": UA5,
+            "Referer": gateUrl,
+            "Origin": "https://vimeos.net",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "same-origin"
+          };
+          const cookie = jarHeader();
+          if (cookie)
+            postHeaders.Cookie = cookie;
+          resp = yield fetch(gateUrl, {
+            method: "POST",
+            headers: postHeaders,
+            body,
+            redirect: "follow"
+          });
+          if (!resp.ok)
+            throw new Error(`HTTP ${resp.status} (gate POST)`);
+          jarHarvest(resp);
+          data = yield resp.text();
+        }
+      }
       const packMatch = data.match(
         /eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]+?\}\('([\s\S]+?)',(\d+),(\d+),'([\s\S]+?)'\.split\('\|'\)/
       );
@@ -465,6 +533,14 @@ function resolve4(embedUrl) {
           console.log(`[Vimeos] URL encontrada: ${url.substring(0, 80)}...`);
           return { url, quality, headers: refererHeaders };
         }
+      }
+      const rawM3u8 = data.match(/https?:\/\/[^"'\s\\]+\.m3u8[^"'\s\\]*/i);
+      if (rawM3u8) {
+        const url = rawM3u8[0];
+        const refererHeaders = { "User-Agent": UA5, "Referer": "https://vimeos.net/" };
+        const quality = inferQuality(url);
+        console.log(`[Vimeos] URL encontrada: ${url.substring(0, 80)}...`);
+        return { url, quality, headers: refererHeaders };
       }
       console.log("[Vimeos] No se encontr\xF3 URL");
       return null;
