@@ -346,7 +346,131 @@
         "tv"
       ],
       "version": "1.0.0"
+    },
+    {
+      "author": "Anh Pham",
+      "description": "7Movies / VidLink-upstream direct MP4 streams with subtitles (movie + TV)",
+      "enabled": true,
+      "filename": "providers/7movies.js",
+      "id": "7movies",
+      "name": "7Movies",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "Anikoto anime streaming in Japanese SUB and English DUB, HLS 1080p",
+      "enabled": true,
+      "filename": "providers/anikoto.js",
+      "id": "anikoto",
+      "name": "Anikoto",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "AniZone anime streaming, Japanese audio with soft subtitles (sub/dub), HLS up to 1080p",
+      "enabled": true,
+      "filename": "providers/anizone.js",
+      "id": "anizone",
+      "name": "AniZone",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "Flixtrz direct HLS streams (movie + TV)",
+      "enabled": true,
+      "filename": "providers/flixtrz.js",
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "GokuHD direct MP4/MKV movie streams, Hindi/English audio",
+      "enabled": true,
+      "filename": "providers/gokuhd.js",
+      "id": "gokuhd",
+      "name": "GokuHD",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Anh Pham",
+      "description": "Movy direct HLS streams up to 2160p with subtitles (movie + TV)",
+      "enabled": true,
+      "filename": "providers/movy.js",
+      "id": "movy",
+      "name": "Movy",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Gowaru",
+      "description": "Neko-Sama French anime streaming (VF dub and VOSTFR sub), HLS",
+      "enabled": true,
+      "filename": "providers/neko-sama.js",
+      "id": "neko-sama",
+      "name": "Neko-Sama",
+      "supportedTypes": [
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "RogMovies direct MP4/MKV movie streams, Hindi audio",
+      "enabled": true,
+      "filename": "providers/rogmovies.js",
+      "id": "rogmovies",
+      "name": "RogMovies",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Gowaru",
+      "description": "Sekai French-subtitled anime (VOSTFR), direct MP4",
+      "enabled": true,
+      "filename": "providers/sekai.js",
+      "id": "sekai",
+      "name": "Sekai",
+      "supportedTypes": [
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Chole Bhature",
+      "description": "VegaMovies Hindi, Bollywood & dual-audio direct movie links",
+      "enabled": true,
+      "filename": "providers/vegamovies.js",
+      "id": "vegamovies",
+      "name": "VegaMovies",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
     }
-  ],
-  "version": "1.0.1"
+  ]
 }
