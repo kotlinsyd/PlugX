@@ -471,6 +471,19 @@
         "movie"
       ],
       "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "FlyStream direct HLS streams up to 2160p (movie + TV)",
+      "enabled": true,
+      "filename": "providers/flystream.js",
+      "id": "flystream",
+      "name": "FlyStream",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
     }
   ]
 }
