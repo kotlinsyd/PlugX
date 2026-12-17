@@ -1,5 +1,6 @@
 // Altadefinizione — Italian movies & series (ITA dub) from
-// altadefinizionex.stream, resolved on-device. PlugX v1.0.0.
+// altadefinizionex.press (moved from .stream, 2026-12-16:
+// .stream now redirects to .press), resolved on-device. PlugX v1.0.1.
 // The site (and its sister shells Guardaserie / Il Genio dello
 // Streaming) is a thin catalogue: every title page points at one
 // player host, v.vidxgo.co, and the embed URL is a pure function
@@ -38,7 +39,7 @@
 // house rule); the language is Italian, per the source's own
 // ITA marking. No size is known, so none is shown.
 
-var SITE = "https://altadefinizionex.stream";
+var SITE = "https://altadefinizionex.press";
 var VX = "https://v.vidxgo.co";
 var VIX = "https://vixsrc.to";
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c";
@@ -55,9 +56,11 @@ var VX_TOKEN_HEADERS = {
   "Sec-Fetch-Site": "same-origin"
 };
 
+function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
+
 /** Fetch text, never throws — null on any failure. */
 function fetchText(url, headers) {
-  return fetch(url, { redirect: "follow", headers: headers || {} })
+  return fetch(url, { redirect: "follow", headers: headers || {}, signal: __timeoutSignal(12000) })
     .then(function (r) {
       if (!r.ok) return null;
       return r.text().catch(function () { return null; });
@@ -67,7 +70,7 @@ function fetchText(url, headers) {
 
 /** Fetch JSON, never throws — null on any failure. */
 function fetchJson(url, headers) {
-  return fetch(url, { redirect: "follow", headers: headers || {} })
+  return fetch(url, { redirect: "follow", headers: headers || {}, signal: __timeoutSignal(12000) })
     .then(function (r) {
       if (!r.ok) return null;
       return r.json().catch(function () { return null; });

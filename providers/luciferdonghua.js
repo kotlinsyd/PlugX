@@ -41,6 +41,7 @@
 // file's size is not stated by the page). Every stage fails to
 // [] with one truthful console.error per failed route.
 
+function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 var SITE = "https://luciferdonghua.in";
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -54,7 +55,7 @@ var OK_TIERS = {
 
 /** Fetch text, never throws — null on any failure. */
 function fetchText(url, headers) {
-  return fetch(url, { redirect: "follow", headers: headers || {} })
+  return fetch(url, { redirect: "follow", headers: headers || {}, signal: __timeoutSignal(3e4) })
     .then(function (r) {
       if (!r.ok) return null;
       return r.text().catch(function () { return null; });
@@ -64,7 +65,7 @@ function fetchText(url, headers) {
 
 /** Fetch JSON, never throws — null on any failure. */
 function fetchJson(url, headers) {
-  return fetch(url, { redirect: "follow", headers: headers || {} })
+  return fetch(url, { redirect: "follow", headers: headers || {}, signal: __timeoutSignal(3e4) })
     .then(function (r) {
       if (!r.ok) return null;
       return r.json().catch(function () { return null; });
@@ -167,6 +168,13 @@ function scoreCandidate(candTitle, queries, mediaType, season) {
     if (s > best) best = s;
   }
   if (mediaType === "tv" && /\bmovie\b/.test(ct)) best -= 45;
+  // A season-1 request must not land on a later-season post, and a
+  // sequel-numbered post ("Soul Land 2 ...") is not the base series.
+  if (mediaType === "tv" && season === 1 && /\bseason ([2-9]|\d{2,})\b/.test(ct)) best -= 45;
+  for (var qi = 0; qi < queries.length; qi++) {
+    var qn = normalizeTitle(queries[qi]);
+    if (qn && ct.indexOf(qn + " ") === 0 && /^\d+$/.test(ct.slice(qn.length + 1).split(" ")[0])) best -= 30;
+  }
   if (mediaType === "movie" && /\bseason\b/.test(ct)) best -= 25;
   if (season > 1 && new RegExp("\\bseason " + season + "\\b").test(ct)) best += 35;
   return best;
@@ -190,7 +198,7 @@ function findSeries(meta, mediaType, season) {
           if (!it || !it.url || it.url.indexOf("/anime/") === -1) continue;
           var title = decodeHtml(it.title || "");
           var sc = scoreCandidate(title, queries, mediaType, season);
-          if (!best || sc > best.score) best = { title: title, url: it.url, score: sc };
+          if (!best || sc > best.score || (sc === best.score && title.length < best.title.length)) best = { title: title, url: it.url, score: sc };
         }
       });
     });

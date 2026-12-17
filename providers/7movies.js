@@ -241,9 +241,9 @@ var {
 var { parseMasterPlaylist } = require_hls_master_playlist_parser();
 var VIDLINK_API = "https://vidlink.pro/api/b";
 var ENC_API = "https://enc-dec.app/api/enc-vidlink";
-var SEVENMOVIES_ORIGIN = "https://7movies.ac";
+var SEVENMOVIES_ORIGIN = "https://7movies.la";
 var DOWNLOAD_FALLBACK_MAX = 3;
-var DOWNLOAD_TIMEOUT_MS = 5e3;
+var DOWNLOAD_TIMEOUT_MS = 25e3; // downloads list/file resolves measured 10-20s from a slow seat
 var MIN_STREAM_BYTES = 150 * 1024 * 1024;
 var VIDLINK_HEADERS = {
   "User-Agent": UA,
@@ -276,7 +276,7 @@ var MAX_CACHE_SIZE = 100;
 var CACHE_TTL_MS = 10 * 60 * 1e3;
 var EMPTY_TTL_MS = 2 * 60 * 1e3;
 var UNCERTAIN_EMPTY_TTL_MS = 30 * 1e3;
-var REQUEST_TIMEOUT_MS = 4e3;
+var REQUEST_TIMEOUT_MS = 12e3;
 var encCache = new TtlCache(MAX_CACHE_SIZE, 6 * 60 * 60 * 1e3);
 var streamCache = new TtlCache(MAX_CACHE_SIZE, CACHE_TTL_MS);
 function sleep(ms) {
@@ -679,9 +679,27 @@ function getStreams(tmdbId, mediaType, season, episode) {
           streams.push(expanded[i]);
         }
       }
-      sortByQuality(streams);
-      streamCache.set(cacheKey, streams, streams.length ? CACHE_TTL_MS : EMPTY_TTL_MS);
-      return streams;
+      // VidLink sometimes answers with a stream whose quality URLs are
+      // not direct media (e.g. an .htm download page for every quality).
+      // Those rows are unplayable and the house filter drops them, so
+      // treat "no direct-media rows" like a missing VidLink stream and
+      // run the 7Movies downloads fallback instead of returning [].
+      const directStreams = streams.filter(function (r) {
+        return r && typeof r.url === "string" && /\.(mp4|m3u8|mkv)(\?|$)/i.test(r.url);
+      });
+      if (!directStreams.length) {
+        const fb2 = yield fetch7MoviesDownloadsFallback(cleanId, normType, s, ep);
+        if (fb2.streams.length) {
+          sortByQuality(fb2.streams);
+          streamCache.set(cacheKey, fb2.streams, CACHE_TTL_MS);
+          return fb2.streams;
+        }
+        streamCache.set(cacheKey, [], fb2.uncertain ? UNCERTAIN_EMPTY_TTL_MS : EMPTY_TTL_MS);
+        return [];
+      }
+      sortByQuality(directStreams);
+      streamCache.set(cacheKey, directStreams, CACHE_TTL_MS);
+      return directStreams;
     } catch (e) {
       console.error("[7Movies] " + (e && e.message ? e.message : e));
       return [];
@@ -694,7 +712,9 @@ function __houseQuality(q){ q=String(q||""); if(/4k|2160/i.test(q))return "2160p
 async function getStreamsHouse(tmdbId, mediaType, season, episode){
   var rows = await __origGetStreams(tmdbId, mediaType, season, episode);
   if(!Array.isArray(rows)) return [];
-  rows = rows.filter(function(r){ return r && typeof r.url==="string" && /\.(mp4|m3u8|mkv)(\?|$)/i.test(r.url); });
+  // Direct-media rows only — but downloads-fallback rows resolve to
+  // extension-less googleusercontent URLs, so keep those by name.
+  rows = rows.filter(function(r){ return r && typeof r.url==="string" && (/\.(mp4|m3u8|mkv)(\?|$)/i.test(r.url) || /^7Movies Direct/.test(String(r.name||""))); });
   var title="", year="";
   try{
     var ep = (mediaType==="tv"||mediaType==="series") ? "tv" : "movie";

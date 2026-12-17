@@ -1,6 +1,9 @@
 
 // PlugX adaptation (Kotlinsyd): safe timeout without setTimeout reliance
 function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
+// Audit fix 2026-12-16: every fetch gets a timeout (bare fetches hung
+// 60-120s from a slow seat); existing shorter signals are kept.
+function fetchT(url,opts){opts=opts||{};if(!opts.signal){var s=__timeoutSignal(20000);if(s)opts.signal=s;}return fetch(url,opts);}
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -107,7 +110,7 @@ function fetchAndUpdateDomain() {
     if (now - domainCacheTimestamp < DOMAIN_CACHE_TTL)
       return;
     try {
-      const response = yield fetch(DOMAINS_URL, {
+      const response = yield fetchT(DOMAINS_URL, {
         method: "GET",
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
       });
@@ -116,7 +119,7 @@ function fetchAndUpdateDomain() {
         if (false) {
           let candidate = data.gokuhd;
           try {
-            const probe = yield fetch(candidate, { method: "HEAD", headers: { "User-Agent": "Mozilla/5.0" }, signal: __timeoutSignal(2500) });
+            const probe = yield fetchT(candidate, { method: "HEAD", headers: { "User-Agent": "Mozilla/5.0" }, signal: __timeoutSignal(2500) });
             if (!probe.ok && probe.status >= 400)
               throw new Error("unreachable");
             MAIN_URL = candidate;
@@ -137,7 +140,7 @@ function getTMDBDetails(tmdbId, mediaType) {
     if (typeof tmdbId === "string" && tmdbId.startsWith("tt")) {
       try {
         const findUrl = `${TMDB_BASE_URL}/find/${tmdbId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`;
-        const res = yield fetch(findUrl, { headers: { "Accept": "application/json" } });
+        const res = yield fetchT(findUrl, { headers: { "Accept": "application/json" } });
         if (res.ok) {
           const findData = yield res.json();
           const results = mediaType === "tv" ? findData.tv_results : findData.movie_results;
@@ -154,7 +157,7 @@ function getTMDBDetails(tmdbId, mediaType) {
     }
     const endpoint = mediaType === "tv" ? "tv" : "movie";
     const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}`;
-    const response = yield fetch(url, { method: "GET", headers: { "Accept": "application/json" } });
+    const response = yield fetchT(url, { method: "GET", headers: { "Accept": "application/json" } });
     if (!response.ok)
       throw new Error(`TMDB error: ${response.status}`);
     const data = yield response.json();
@@ -173,14 +176,16 @@ function searchGoku(imdbId, title) {
     if (imdbId && imdbId.startsWith("tt"))
       queriesToTry.push(imdbId);
     for (const q of queriesToTry) {
+      let tsAnswered = false;
       try {
         const searchUrl = `${MAIN_URL}/search.php?q=${encodeURIComponent(q)}`;
-        const response = yield fetch(searchUrl, {
+        const response = yield fetchT(searchUrl, {
           headers: __spreadProps(__spreadValues({}, HEADERS), {
             Referer: `${MAIN_URL}/search.html?q=${encodeURIComponent(q)}`
           })
         });
         if (response.ok) {
+          tsAnswered = true;
           const data = yield response.json();
           if (data && data.hits && data.hits.length > 0) {
             return data.hits.map((hit) => {
@@ -198,13 +203,17 @@ function searchGoku(imdbId, title) {
         }
       } catch (e) {
       }
+      // Audit fix 2026-12-16: ts-search already answered (0 hits =
+      // not in catalogue); the DLE POST fallback only hung.
+      if (tsAnswered)
+        continue;
       try {
         const params = new URLSearchParams();
         params.append("do", "search");
         params.append("subaction", "search");
         params.append("story", q);
         const searchUrl = `${MAIN_URL}/index.php?do=search`;
-        const response = yield fetch(searchUrl, {
+        const response = yield fetchT(searchUrl, {
           method: "POST",
           headers: __spreadProps(__spreadValues({}, HEADERS), { "Content-Type": "application/x-www-form-urlencoded" }),
           body: params.toString()
@@ -251,8 +260,12 @@ function formatCholeCard(opt) {
 function resolveVegaLink(linkUrl, referer) {
   return __async(this, null, function* () {
     try {
-      if (linkUrl.includes("fast-dl") || linkUrl.includes("fastdl")) {
-        const fr = yield fetch(linkUrl, {
+      // Audit fix 2026-12-16: vcloud/filebee/dgdrive mirrors were collected
+    // but never resolved. Same page shapes (dl.php / var url / direct
+    // file href); from this seat they answer a Cloudflare challenge,
+    // so this lane is a phone-test candidate, not seat-proven.
+    if (linkUrl.includes("fast-dl") || linkUrl.includes("fastdl") || linkUrl.includes("vcloud") || linkUrl.includes("v-cloud") || linkUrl.includes("filebee") || linkUrl.includes("filepress") || linkUrl.includes("dgdrive")) {
+        const fr = yield fetchT(linkUrl, {
           headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: referer }),
           signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? __timeoutSignal(5e3) : void 0
         });
@@ -261,7 +274,7 @@ function resolveVegaLink(linkUrl, referer) {
           const dlBtnMatch = fh.match(/href=["'](dl\.php\?code=[^"']+)["']/i);
           if (dlBtnMatch) {
             const finalDlUrl = `${new URL(linkUrl).origin}/dl/${dlBtnMatch[1]}`;
-            const finalRes = yield fetch(finalDlUrl, {
+            const finalRes = yield fetchT(finalDlUrl, {
               headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: linkUrl }),
               redirect: "manual"
             });
@@ -270,6 +283,9 @@ function resolveVegaLink(linkUrl, referer) {
               return loc;
             }
           }
+          const directFile = fh.match(/href=["'](https:\/\/[^"']+\.(?:mkv|mp4)(?:\?[^"']*)?)["']/i);
+          if (directFile)
+            return directFile[1];
           const m = fh.match(/var\s+(?:reurl|url)\s*=\s*["']([^"']+)["']/i);
           if (m) {
             let direct = m[1];
@@ -293,7 +309,7 @@ function resolveVegaLink(linkUrl, referer) {
         }
       } else if (linkUrl.includes("hubcloud")) {
         let currentUrl = linkUrl.replace(/hubcloud\.(ink|dad|cx|lol|top|rocks|site|buzz|ist)/gi, "hubcloud.mov");
-        const hr = yield fetch(currentUrl, {
+        const hr = yield fetchT(currentUrl, {
           headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: referer }),
           signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? __timeoutSignal(4e3) : void 0
         });
@@ -306,7 +322,7 @@ function resolveVegaLink(linkUrl, referer) {
               const uObj = new URL(currentUrl);
               nUrl = `${uObj.protocol}//${uObj.hostname}/${nUrl.replace(/^\//, "")}`;
             }
-            const r2 = yield fetch(nUrl, {
+            const r2 = yield fetchT(nUrl, {
               headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: currentUrl }),
               signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? __timeoutSignal(4e3) : void 0
             });
@@ -330,7 +346,7 @@ function resolveVegaLink(linkUrl, referer) {
 function getDownloadLinks(postUrl, postTitle, mediaInfo, mediaType, season, episode) {
   return __async(this, null, function* () {
     try {
-      const response = yield fetch(postUrl, { headers: HEADERS });
+      const response = yield fetchT(postUrl, { headers: HEADERS });
       if (!response.ok)
         return [];
       const html = yield response.text();
@@ -365,8 +381,11 @@ function getDownloadLinks(postUrl, postTitle, mediaInfo, mediaType, season, epis
         var filtered = uniqueBlocks.filter(function(b){ return seRe.test(b.heading || ""); });
         uniqueBlocks.length = 0; filtered.forEach(function(b){ uniqueBlocks.push(b); });
       }
-      const streams = [];
-      for (const block of uniqueBlocks.slice(0, 3)) {
+      // Audit fix 2026-12-16: resolve blocks in parallel. Sequential
+      // resolving (6 blocks x slow hosts) blew past 120s; parallel
+      // keeps the same rows/order, bounded by the slowest block.
+      const __blockResults = yield Promise.allSettled(uniqueBlocks.slice(0, 6).map((block) => __async(this, null, function* () {
+        const streams = [];
         const link = block.url;
         const blockTitle = block.heading;
         const qMatch = blockTitle.match(/(2160p|4k|1080p|720p|480p)/i);
@@ -375,12 +394,12 @@ function getDownloadLinks(postUrl, postTitle, mediaInfo, mediaType, season, epis
         const sizeStr = sizeMatch ? sizeMatch[1] : "";
         if (link.includes("nexdrive")) {
           try {
-            const nexRes = yield fetch(link, { headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: postUrl }) });
+            const nexRes = yield fetchT(link, { headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: postUrl }) });
             if (!nexRes.ok)
-              continue;
+              return streams;
             const nexHtml = yield nexRes.text();
             const allLinks = [...nexHtml.matchAll(/href="([^"]*(?:fast-?dl|v-?cloud|filebee|dgdrive|hubcloud|pixeldrain)[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)];
-            const finalLinks = allLinks.slice(0, 2);
+            const finalLinks = allLinks.slice(0, 4); // audit 2026-12-16: fastdl copies are often deleted; try every mirror
             const resolvePromises = finalLinks.map((f) => __async(this, null, function* () {
               const rawTarget = f[1];
               const resolvedUrl = yield resolveVegaLink(rawTarget, link);
@@ -410,8 +429,6 @@ function getDownloadLinks(postUrl, postTitle, mediaInfo, mediaType, season, epis
                 streams.push(r.value);
               }
             }
-            if (streams.length >= 4)
-              break;
           } catch (e) {
           }
         } else {
@@ -435,6 +452,12 @@ function getDownloadLinks(postUrl, postTitle, mediaInfo, mediaType, season, epis
             }));
           }
         }
+        return streams;
+      })));
+      const streams = [];
+      for (const __br of __blockResults) {
+        if (__br.status === "fulfilled" && __br.value)
+          streams.push(...__br.value);
       }
       return streams;
     } catch (e) {
@@ -454,9 +477,31 @@ function getStreams(tmdbId, mediaType = "movie", season = null, episode = null) 
       const searchResults = yield searchGoku(imdbId, mediaInfo.title);
       if (!searchResults || searchResults.length === 0)
         return [];
-      const bestMatch = searchResults[0];
-      const streams = yield getDownloadLinks(bestMatch.url, bestMatch.title, mediaInfo, mediaType, season, episode);
-      return streams.map((s) => Object.assign({}, s, { type: mediaType }));
+      // Audit fix 2026-12-16: title guard. The old code took
+      // searchResults[0] unchecked (Dunkirk -> "Dunki", Animal ->
+      // "The Animal (2001)"). Keep only candidates scoring >= 0.7
+      // on title words with no wrong year, best first, and try the
+      // next guarded candidate when one's links are all dead.
+      var __qWords = String(mediaInfo.title || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (w) { return w.length > 2; });
+      var __guarded = searchResults.map(function (r) {
+        var t = String(r.title || "").toLowerCase();
+        var hit = __qWords.filter(function (w) { return t.indexOf(w) !== -1; }).length;
+        var score = __qWords.length ? hit / __qWords.length : 0;
+        var years = String(r.title || "").match(/\b(19|20)\d{2}\b/g) || [];
+        if (mediaInfo.year && years.length && years.indexOf(String(mediaInfo.year)) === -1) score = 0;
+        return { r: r, score: score };
+      }).filter(function (x) { return x.score >= 0.7; })
+        .sort(function (a, b) { return b.score - a.score; })
+        .slice(0, 3);
+      if (!__guarded.length)
+        return [];
+      for (var __gi = 0; __gi < __guarded.length; __gi++) {
+        const bestMatch = __guarded[__gi].r;
+        const streams = yield getDownloadLinks(bestMatch.url, bestMatch.title, mediaInfo, mediaType, season, episode);
+        if (streams && streams.length)
+          return streams.map((s) => Object.assign({}, s, { type: mediaType }));
+      }
+      return [];
     } catch (e) {
       console.error("[GokuHD] Error in getStreams:", e.message);
       return [];

@@ -64,10 +64,18 @@ var __async = (__this, __arguments, generator) => {
 };
 
 // src/moviesdrive/index.js
+// Audit fix 2026-12-16: timeout on every fetch (bare fetches hung
+// past 120s/title from a slow seat).
+function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
+function fetchT(url,opts){opts=opts||{};if(!opts.signal){var s=__timeoutSignal(20000);if(s)opts.signal=s;}return fetch(url,opts);}
 var import_cheerio_without_node_native2 = __toESM(require("cheerio-without-node-native"));
+// Audit fix 2026-12-16: real cheerio (Plavio host) has __esModule but
+// no .default, so .default.load threw and every call returned [].
+// Normalise both host shapes (Nuvio polyfill has no __esModule).
+if (!import_cheerio_without_node_native2.default || !import_cheerio_without_node_native2.default.load) import_cheerio_without_node_native2 = { default: require("cheerio-without-node-native") };
 
 // src/moviesdrive/constants.js
-var MAIN_URL = "https://new4.moviesdrive.christmas";
+var MAIN_URL = "https://new6.moviesdrive.cyou"; // audit 2026-12-16: fallback domain moved (domains.json)
 var DOMAINS_URL = "https://raw.githubusercontent.com/phisher98/TVVVV/refs/heads/main/domains.json";
 var HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
@@ -79,13 +87,17 @@ var HEADERS = {
 
 // src/moviesdrive/utils.js
 var import_cheerio_without_node_native = __toESM(require("cheerio-without-node-native"));
+// Audit fix 2026-12-16: real cheerio (Plavio host) has __esModule but
+// no .default, so .default.load threw and every call returned [].
+// Normalise both host shapes (Nuvio polyfill has no __esModule).
+if (!import_cheerio_without_node_native.default || !import_cheerio_without_node_native.default.load) import_cheerio_without_node_native = { default: require("cheerio-without-node-native") };
 var cachedMainUrl = "";
 function getMainUrl() {
   return __async(this, null, function* () {
     if (cachedMainUrl)
       return cachedMainUrl;
     try {
-      const response = yield fetch(DOMAINS_URL, { headers: { "User-Agent": "Mozilla/5.0" } });
+      const response = yield fetchT(DOMAINS_URL, { headers: { "User-Agent": "Mozilla/5.0" } });
       const data = yield response.json();
       cachedMainUrl = data.moviesdrive || MAIN_URL;
       return cachedMainUrl;
@@ -159,7 +171,7 @@ function extractMdrive(url) {
       return [url];
     }
     try {
-      const res = yield fetch(url, { headers: __spreadProps(__spreadValues({}, HEADERS), { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }) });
+      const res = yield fetchT(url, { headers: __spreadProps(__spreadValues({}, HEADERS), { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }) });
       const html = yield res.text();
       if (url.includes("search-recover.php")) {
         const qMatch = html.match(/const\s+Q_INITIAL\s*=\s*["']([^"']+)["']/);
@@ -172,7 +184,7 @@ function extractMdrive(url) {
             page: "1",
             from_ac: tokenMatch[1]
           });
-          const apiRes = yield fetch(`${apiBase}/drive/search-recover.php?${searchParams.toString()}`, {
+          const apiRes = yield fetchT(`${apiBase}/drive/search-recover.php?${searchParams.toString()}`, {
             headers: __spreadProps(__spreadValues({}, HEADERS), { "Accept": "application/json", Referer: url, "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" })
           });
           const data = yield apiRes.json();
@@ -192,7 +204,7 @@ function hubCloudExtractor(url, referer) {
   return __async(this, null, function* () {
     try {
       let currentUrl = url;
-      const pageResponse = yield fetch(currentUrl, {
+      const pageResponse = yield fetchT(currentUrl, {
         headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: referer })
       });
       let pageData = yield pageResponse.text();
@@ -219,7 +231,7 @@ function hubCloudExtractor(url, referer) {
             nextHref = `${urlObj.protocol}//${urlObj.hostname}/${nextHref.replace(/^\//, "")}`;
           }
           finalUrl = nextHref;
-          const secondResponse = yield fetch(finalUrl, {
+          const secondResponse = yield fetchT(finalUrl, {
             headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: currentUrl })
           });
           pageData = yield secondResponse.text();
@@ -252,7 +264,7 @@ function hubCloudExtractor(url, referer) {
             streamUrl = streamUrl.split("link=")[1];
           } else {
             try {
-              const res = yield fetch(link, {
+              const res = yield fetchT(link, {
                 headers: __spreadProps(__spreadValues({}, HEADERS), { Referer: finalUrl }),
                 redirect: "follow"
               });
@@ -278,7 +290,7 @@ function hubCloudExtractor(url, referer) {
           return [{ name: "HubCloud - Pixeldrain", quality, url: pUrl, size }];
         } else if (text.includes("buzzserver") || text.includes("buzz server") || text.includes("buzz") || text.includes("fuckingfast")) {
           try {
-            const dlRes = yield fetch(link, {
+            const dlRes = yield fetchT(link, {
               headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -289,7 +301,7 @@ function hubCloudExtractor(url, referer) {
             const dlPath = copyMatch ? copyMatch[1].replace(/\\\//g, "/") : null;
             const base = new URL(link).origin;
             const dlUrl = dlPath ? dlPath.startsWith("http") ? dlPath : `${base}${dlPath}` : link.endsWith("/download") ? link : `${link}/download`;
-            const resp = yield fetch(dlUrl, {
+            const resp = yield fetchT(dlUrl, {
               headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
                 "Referer": link,
@@ -345,7 +357,7 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
     const tmdbUrl = `https://api.themoviedb.org/3/${mediaType}/${tmdbId}?api_key=${tmdbApiKey}&append_to_response=external_ids`;
     // Speed 2026-11-22: TMDB lookup and domain lookup are independent — run together.
     const [tmdbData, mainUrl] = yield Promise.all([
-      fetch(tmdbUrl, {
+      fetchT(tmdbUrl, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
           "Accept": "application/json"
@@ -383,13 +395,13 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
           const normDocTitle = postTitle.replace(/[^a-z0-9]/g, "");
           const normTitle = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
           return normDocTitle.includes(normTitle) || postTitle.includes(cleanTitle.toLowerCase()) || permalink2.includes(cleanTitle.toLowerCase().replace(/ /g, "-"));
-        }) || hits[0];
+        }); // audit 2026-12-16: no hits[0] fallback (wrong-title rows)
       }
     };
     if (imdbId) {
       try {
         const searchUrl = `${mainUrl}/search.php?q=${imdbId}&page=1`;
-        const searchRes = yield fetch(searchUrl, { headers: HEADERS });
+        const searchRes = yield fetchT(searchUrl, { headers: HEADERS });
         if (searchRes.ok) {
           const searchData = yield searchRes.json();
           match = findMatch((searchData.hits || []).map((h) => h.document));
@@ -400,7 +412,7 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
     if (!match && cleanTitle) {
       try {
         const searchUrl = `${mainUrl}/search.php?q=${encodeURIComponent(cleanTitle)}&page=1`;
-        const searchRes = yield fetch(searchUrl, { headers: HEADERS });
+        const searchRes = yield fetchT(searchUrl, { headers: HEADERS });
         if (searchRes.ok) {
           const searchData = yield searchRes.json();
           match = findMatch((searchData.hits || []).map((h) => h.document));
@@ -415,7 +427,7 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
     const permalink = match.permalink;
     const href = permalink.startsWith("http") ? permalink : `${mainUrl}${permalink}`;
     try {
-      const pageRes = yield fetch(href, { headers: HEADERS });
+      const pageRes = yield fetchT(href, { headers: HEADERS });
       const pageHtml = yield pageRes.text();
       const $ = import_cheerio_without_node_native2.default.load(pageHtml);
       const allStreams = [];
@@ -445,7 +457,7 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
         const entryHrefs = entries.get().map((entry) => $(entry).next().find("a").attr("href") || $(entry).find("a").attr("href")).filter(Boolean);
         // Speed 2026-11-22: episode pages are independent — fetch them together, in order.
         const epPages = yield Promise.all(entryHrefs.map((nextHref) => __async(this, null, function* () {
-          const epPageRes = yield fetch(nextHref, { headers: HEADERS });
+          const epPageRes = yield fetchT(nextHref, { headers: HEADERS });
           const epPageHtml = yield epPageRes.text();
           return { nextHref, epPageHtml };
         })));
@@ -487,4 +499,5 @@ function getStreams(tmdbId, mediaType, seasonNum = 1, episodeNum = 1) {
     }
   });
 }
-module.exports = { getStreams };
+if (typeof module !== "undefined" && module.exports) { module.exports = { getStreams }; }
+globalThis.getStreams = getStreams;

@@ -1,4 +1,9 @@
-// PlavioPlug — MoviesBazar (standalone on-device scraper) — PlugX v1.0.4: house row format, batch D
+// PlavioPlug — MoviesBazar (standalone on-device scraper) — PlugX v1.0.5
+// Audit fix 2026-12-16: the search API (server.moviesbazar.media)
+// is gone (Vercel DEPLOYMENT_NOT_FOUND) and the site moved
+// moviesbazar.media -> moviesbazar.video. The watch page is keyed
+// by numeric IMDb id, which TMDB already gives, so the dead search
+// step is removed: TMDB imdb_id -> watch page directly.
 // Replaces the dead JSON rule config (providers/moviesbazar.json v1.0.2).
 // Why the JSON config died: the site's watch page lists several "servers"
 // per title, but most of them are dead — the asrmo449ddj.com play host is
@@ -27,8 +32,7 @@
 // (BunnyCDN answers 403 without it). Declared on every row.
 
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c"; // public community key, also used by the 4KHDHub/MalluMV plugs
-var SEARCH_API = "https://server.moviesbazar.media/api/v1/movies/search";
-var SITE = "https://www.moviesbazar.media";
+var SITE = "https://www.moviesbazar.video";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 var FETCH_HEADERS = { "User-Agent": UA, "Referer": SITE + "/" };
 var PLAYBACK_HEADERS = { "User-Agent": UA, "Referer": SITE + "/" };
@@ -93,21 +97,12 @@ function getStreams(tmdbId, mediaType, season, episode) {
       var title = meta.title;
       var year = (meta.release_date || "").slice(0, 4);
       console.log("[MoviesBazar] " + title + " (" + year + ")");
-      return fetchJson(SEARCH_API + "?q=" + encodeURIComponent(title), { method: "POST" })
-        .then(function (res) {
-          if (!res || !res.moviesData || !res.moviesData.length) return [];
-          var best = null, bestScore = 0;
-          res.moviesData.forEach(function (m) {
-            if (!m || !m.imdbId || m.type !== "movie") return;
-            var s = titleScore(title, m.title);
-            if (year && m.releaseYear && String(m.releaseYear) !== year) s -= 0.3;
-            if (s > bestScore) { bestScore = s; best = m; }
-          });
-          if (!best || bestScore < 0.7) {
-            console.log("[MoviesBazar] no title match (best " + bestScore.toFixed(2) + ")");
-            return [];
-          }
-          var numeric = String(best.imdbId).replace(/^tt/, "");
+      // Audit fix 2026-12-16: no search API any more (see header).
+      // TMDB's imdb_id is the exact key the watch page wants, so
+      // there is no fuzzy title match left to guard.
+      var numeric = String(meta.imdb_id || "").replace(/^tt/, "");
+      if (!/^\d+$/.test(numeric)) return [];
+      return Promise.resolve().then(function () {
           var watchUrl = SITE + "/watch/movie/x/" + numeric;
           return fetchText(watchUrl).then(function (html) {
             if (!html) return [];

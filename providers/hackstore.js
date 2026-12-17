@@ -58,6 +58,7 @@ __export(hackstore_exports, {
 });
 if (typeof module !== "undefined" && module.exports) { module.exports = __toCommonJS(hackstore_exports); }
 globalThis.getStreams = getStreams;
+function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
 var TIER_MAPS = {
   vimeos: { h: "720p", n: "480p" },
@@ -462,7 +463,8 @@ function resolve4(embedUrl) {
           "Sec-Fetch-Mode": "navigate",
           "Sec-Fetch-Site": "cross-site"
         },
-        redirect: "follow"
+        redirect: "follow",
+        signal: __timeoutSignal(30000)
       });
       if (!resp.ok)
         throw new Error(`HTTP ${resp.status}`);
@@ -501,12 +503,35 @@ function resolve4(embedUrl) {
             method: "POST",
             headers: postHeaders,
             body,
-            redirect: "follow"
+            redirect: "follow",
+            signal: __timeoutSignal(30000)
           });
           if (!resp.ok)
             throw new Error(`HTTP ${resp.status} (gate POST)`);
           jarHarvest(resp);
           data = yield resp.text();
+        }
+      }
+      // vimeos.net playback guard (2026-12): the player page carries
+      // XVSPlaybackGuard.create({url, credential}); master, variant
+      // and segment requests all 403 without the credential sent as
+      // X-XVS-Playback (proven 2026-12-16: 403 -> 200/206 with it).
+      const grantMatch = data.match(/XVSPlaybackGuard\.create\((\{[\s\S]*?\})\);/);
+      if (grantMatch) {
+        try {
+          const grant = JSON.parse(grantMatch[1]);
+          if (grant && grant.url && grant.credential) {
+            const refererHeaders = { "User-Agent": UA5, "Referer": "https://vimeos.net/", "X-XVS-Playback": grant.credential };
+            let quality = inferQuality(grant.url);
+            if (quality === "Unknown") {
+              const tier = grant.url.match(/\/hls2\/pg\/\d+\/\d+\/[^/]*_([a-z])\//);
+              if (tier && TIER_MAPS.vimeos[tier[1]])
+                quality = TIER_MAPS.vimeos[tier[1]];
+            }
+            console.log(`[Vimeos] URL encontrada: ${grant.url.substring(0, 80)}...`);
+            return { url: grant.url, quality, headers: refererHeaders };
+          }
+        } catch (e) {
         }
       }
       const packMatch = data.match(

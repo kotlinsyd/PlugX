@@ -41,7 +41,7 @@
 
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c"; // public community key, also used by the 4KHDHub/MalluMV plugs
 var SEARCH_API = "https://search.pingora.fyi/collections/post/documents/search";
-var SITE = "https://new15.hdhub4u.cl";
+var SITE = "https://new18.hdhub4u.cl"; // audit 2026-12-16: site moved new15 -> new18
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 var FETCH_HEADERS = { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" };
 var SEARCH_HEADERS = { "User-Agent": UA, "Accept": "application/json", "Referer": SITE + "/search.html", "Origin": SITE };
@@ -55,6 +55,7 @@ function withTimeout(ms) {
 }
 
 function fetchText(url, headers, timeoutMs) {
+  if (!/^https?:\/\//i.test(String(url || ""))) return Promise.resolve(null);
   var o = { headers: headers || FETCH_HEADERS, redirect: "follow" };
   var sig = withTimeout(timeoutMs || 20000);
   if (sig) o.signal = sig;
@@ -125,6 +126,9 @@ function cleanName(name) {
 // and directs are { url, sizeText } replacement-route rows
 // (pixel.hubcloud.mov 10Gbps link, *.workers.dev file link).
 function resolveHubdrive(hubUrl, referer) {
+  // Audit fix 2026-12-16: posts now also link hubcloud.mov directly
+  // (no hubdrive hop); accept those links as-is.
+  if (/^https:\/\/hubcloud\./i.test(hubUrl)) return resolveHubcloud(hubUrl, referer);
   return fetchText(hubUrl, { "User-Agent": UA, "Referer": referer }, 20000).then(function (html) {
     if (!html) return { ids: [], directs: [] };
     var hcUrl = null;
@@ -135,7 +139,12 @@ function resolveHubdrive(hubUrl, referer) {
       if (hm) { hcUrl = hm[1]; break; }
     }
     if (!hcUrl) return { ids: [], directs: [] };
-    return fetchText(hcUrl, { "User-Agent": UA, "Referer": hubUrl }, 20000).then(function (hcHtml) {
+    return resolveHubcloud(hcUrl, hubUrl);
+  }).catch(function () { return { ids: [], directs: [] }; });
+}
+
+function resolveHubcloud(hcUrl, referer) {
+    return fetchText(hcUrl, { "User-Agent": UA, "Referer": referer }, 20000).then(function (hcHtml) {
       if (!hcHtml) return { ids: [], directs: [] };
       var vm = hcHtml.match(/var url = '([^']+)'/);
       if (!vm) return { ids: [], directs: [] };
@@ -169,8 +178,7 @@ function resolveHubdrive(hubUrl, referer) {
         }
         return { ids: ids, directs: directs };
       });
-    });
-  }).catch(function () { return { ids: [], directs: [] }; });
+    }).catch(function () { return { ids: [], directs: [] }; });
 }
 
 function getStreams(tmdbId, mediaType, season, episode) {
@@ -202,7 +210,10 @@ function getStreams(tmdbId, mediaType, season, episode) {
           console.log("[PixelDrain] no title match (best " + bestScore.toFixed(2) + ")");
           return [];
         }
-        var postUrl = best.permalink;
+        // Audit fix 2026-12-16: search permalinks are now relative
+        // ("/slug/"); fetching one raw throws and killed every call.
+        var postUrl = /^https?:\/\//i.test(best.permalink) ? best.permalink
+          : SITE + (best.permalink.charAt(0) === "/" ? "" : "/") + best.permalink;
         return fetchText(postUrl, null, 20000).then(function (html) {
           if (!html) {
             // Search-index permalinks sometimes point at a dead mirror;
@@ -215,7 +226,8 @@ function getStreams(tmdbId, mediaType, season, episode) {
         }).then(function (html) {
           if (!html) return [];
           var seen = {}, links = [];
-          var re = /<a\b[^>]*href="(https:\/\/hubdrive\.blog\/file\/\d+)"[^>]*>([\s\S]*?)<\/a>/g, m;
+          // Audit fix 2026-12-16: hubdrive AND direct hubcloud links.
+          var re = /<a\b[^>]*href="(https:\/\/(?:hubdrive\.blog\/file\/\d+|hubcloud\.[a-z]+\/(?:drive|video)\/[A-Za-z0-9]+))"[^>]*>([\s\S]*?)<\/a>/g, m;
           while ((m = re.exec(html)) !== null) {
             if (seen[m[1]]) continue;
             seen[m[1]] = true;
@@ -223,7 +235,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
             links.push({ url: m[1], label: label });
           }
           if (!links.length) {
-            console.log("[PixelDrain] no hubdrive links on post");
+            console.log("[PixelDrain] no hubdrive/hubcloud links on post");
             return [];
           }
           var picked = links.slice(0, 4);

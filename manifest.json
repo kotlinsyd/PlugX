@@ -16,7 +16,7 @@
     },
     {
       "author": "Kotlinsyd",
-      "description": "Standalone on-device scraper \u2014 streams from Dexter, no server involved.",
+      "description": "Standalone on-device scraper — streams from Dexter, no server involved.",
       "enabled": true,
       "filename": "providers/dexter.js",
       "id": "dexter",
@@ -51,7 +51,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "author": "wooodyhood",
@@ -85,7 +85,7 @@
       "enabled": true,
       "filename": "providers/castle.js",
       "id": "castle",
-      "name": "\ud83c\udff0 Castle",
+      "name": "🏰 Castle",
       "supportedTypes": [
         "movie",
         "tv"
@@ -98,7 +98,7 @@
       "enabled": true,
       "filename": "providers/vidrock.js",
       "id": "vidrock",
-      "name": "\ud83e\udea8 VidRock",
+      "name": "🪨 VidRock",
       "supportedTypes": [
         "movie",
         "tv"
@@ -116,11 +116,11 @@
         "movie",
         "tv"
       ],
-      "version": "2.0.1"
+      "version": "2.0.2"
     },
     {
       "author": "Kotlinsyd",
-      "description": "Standalone on-device scraper \u2014 streams from Mapple, no server involved.",
+      "description": "Standalone on-device scraper — streams from Mapple, no server involved.",
       "enabled": true,
       "filename": "providers/mapple.js",
       "id": "mapple",
@@ -133,7 +133,7 @@
     },
     {
       "author": "Kotlinsyd",
-      "description": "Standalone on-device scraper \u2014 streams from MalluMV, no server involved.",
+      "description": "Standalone on-device scraper — streams from MalluMV, no server involved.",
       "enabled": true,
       "filename": "providers/mallumv.js",
       "id": "mallumv",
@@ -145,7 +145,7 @@
     },
     {
       "author": "Kotlinsyd",
-      "description": "Standalone on-device scraper \u2014 streams from VidBolt, no server involved.",
+      "description": "Standalone on-device scraper — streams from VidBolt, no server involved.",
       "enabled": true,
       "filename": "providers/vidbolt.js",
       "id": "vidbolt",
@@ -179,11 +179,11 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "Plavio",
-      "description": "JS plug: finds Pixeldrain files for a title through HDHub4u posts and confirms each file through the Pixeldrain API before listing it \u2014 from your own connection, so host-side IP fences do not apply.",
+      "description": "JS plug: finds Pixeldrain files for a title through HDHub4u posts and confirms each file through the Pixeldrain API before listing it — from your own connection, so host-side IP fences do not apply.",
       "enabled": true,
       "filename": "providers/pixeldrain.js",
       "id": "pixeldrain",
@@ -191,7 +191,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "2.0.3"
+      "version": "2.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -208,7 +208,7 @@
     },
     {
       "author": "MoOnCrOwN",
-      "description": "En yeni filmlleri g\u00fcvenli ve h\u0131zl\u0131 \u015fekilde sunar.",
+      "description": "En yeni filmlleri güvenli ve hızlı şekilde sunar.",
       "enabled": true,
       "filename": "providers/moonvidmodyfilmdizi.js",
       "id": "moonvidmodyfilmdizi",
@@ -221,7 +221,7 @@
     },
     {
       "author": "KennethJYS",
-      "description": "Pel\u00edculas en Latino desde CineCalidad. Vimeos, VOE, StreamWish.",
+      "description": "Películas en Latino desde CineCalidad. Vimeos, VOE, StreamWish.",
       "enabled": true,
       "filename": "providers/cinecalidad.js",
       "id": "cinecalidad",
@@ -229,7 +229,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "KennethJYS",
@@ -254,11 +254,11 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Gowaru",
-      "description": "Films et s\u00e9ries en streaming HLS via papadustream.club (multi-qualit\u00e9 360p-1080p, multi-langue).",
+      "description": "Films et séries en streaming HLS via papadustream.club (multi-qualité 360p-1080p, multi-langue).",
       "enabled": true,
       "filename": "providers/papadustream.js",
       "id": "papadustream",
@@ -267,11 +267,11 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "author": "Kotlinsyd",
-      "description": "Hindi/Bollywood movies and Hindi-dubbed series via filmnox.com \u2014 direct-download MKV files (480p\u20132160p).",
+      "description": "Hindi/Bollywood movies and Hindi-dubbed series via filmnox.com — direct-download MKV files (480p–2160p).",
       "enabled": true,
       "filename": "providers/filmnox.js",
       "id": "filmnox",
@@ -284,7 +284,7 @@
     },
     {
       "author": "Gowaru",
-      "description": "Films et s\u00e9ries VF/VOSTFR via webflix.art (MP4 directs FastFlux + lecteurs Frembed/Zenix).",
+      "description": "Films et séries VF/VOSTFR via webflix.art (MP4 directs FastFlux + lecteurs Frembed/Zenix).",
       "enabled": true,
       "filename": "providers/webflix.js",
       "id": "webflix",
@@ -293,11 +293,11 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "author": "Kotlinsyd",
-      "description": "Streams from the official 111477 addon (st.111477.xyz), resolved on-device \u2014 no server involved.",
+      "description": "Streams from the official 111477 addon (st.111477.xyz), resolved on-device — no server involved.",
       "enabled": true,
       "filename": "providers/111477.js",
       "id": "111477",
@@ -310,7 +310,7 @@
     },
     {
       "author": "Kotlinsyd",
-      "description": "Italian movies & series (ITA dub) from Altadefinizione, resolved on-device \u2014 no server involved.",
+      "description": "Italian movies & series (ITA dub) from Altadefinizione, resolved on-device — no server involved.",
       "enabled": true,
       "filename": "providers/altadefinizione.js",
       "id": "altadefinizione",
@@ -319,11 +319,11 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Kotlinsyd",
-      "description": "Chinese anime (donghua) with multi-language subtitles from DonghuaStream, resolved on-device \u2014 no server involved.",
+      "description": "Chinese anime (donghua) with multi-language subtitles from DonghuaStream, resolved on-device — no server involved.",
       "enabled": true,
       "filename": "providers/donghuastream.js",
       "id": "donghuastream",
@@ -332,11 +332,11 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Kotlinsyd",
-      "description": "Chinese anime (donghua) with English subtitles from Lucifer Donghua, resolved on-device \u2014 no server involved.",
+      "description": "Chinese anime (donghua) with English subtitles from Lucifer Donghua, resolved on-device — no server involved.",
       "enabled": true,
       "filename": "providers/luciferdonghua.js",
       "id": "luciferdonghua",
@@ -345,7 +345,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Anh Pham",
@@ -358,7 +358,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Chole Bhature",
@@ -371,7 +371,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Chole Bhature",
@@ -409,7 +409,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Anh Pham",
@@ -434,7 +434,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Chole Bhature",
@@ -446,7 +446,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "author": "Gowaru",
@@ -469,6 +469,228 @@
       "name": "VegaMovies",
       "supportedTypes": [
         "movie"
+      ],
+      "version": "1.0.1"
+    },
+    {
+      "author": "KhooLy",
+      "description": "67Movies (VidQueen servers) HLS/MP4 streams with multi-language subtitles",
+      "enabled": true,
+      "filename": "providers/67movies.js",
+      "id": "67movies",
+      "name": "67Movies",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Arabic movies — direct MP4 links 480p/720p/1080p",
+      "enabled": true,
+      "filename": "providers/aflaam.js",
+      "id": "aflaam",
+      "name": "Aflaam",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Arabic movies — gateway MP4 via ArabSeed server 0",
+      "enabled": true,
+      "filename": "providers/arabseed.js",
+      "id": "arabseed",
+      "name": "ArabSeed",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Arabic movies — HLS via Egywatch API servers (measured quality, dead rows dropped)",
+      "enabled": true,
+      "filename": "providers/egywatch.js",
+      "id": "egywatch",
+      "name": "Egywatch",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "yorik100",
+      "description": "Frembed French VF/VOSTFR HLS streams via Uqload (movie + TV)",
+      "enabled": true,
+      "filename": "providers/frembed.js",
+      "id": "frembed",
+      "name": "Frembed",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "InvalidPandaa",
+      "description": "Huhu.to German streams (movie + TV), adapted by Kotlinsyd",
+      "enabled": true,
+      "filename": "providers/huhuto.js",
+      "id": "huhuto",
+      "name": "Huhu",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "port: @keyiflerolsun / nuvio: Wekmed",
+      "description": "Turkish movies — Turkish dub/sub HLS via JetFilmizle (measured quality)",
+      "enabled": true,
+      "filename": "providers/jetfilmizle.js",
+      "id": "jetfilmizle",
+      "name": "JetFilmizle",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "KickAssAnime anime SUB and DUB HLS streams up to 1080p",
+      "enabled": true,
+      "filename": "providers/kickassanime.js",
+      "id": "kickassanime",
+      "name": "KickAssAnime",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Ukrainian movies — HLS via ashdi.vip (measured quality)",
+      "enabled": true,
+      "filename": "providers/kinostrain.js",
+      "id": "kinostrain",
+      "name": "Kinostrain",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "KissKH Asian drama (K-drama/C-drama) HLS streams with subtitles, TV only",
+      "enabled": true,
+      "filename": "providers/kisskh.js",
+      "id": "kisskh",
+      "name": "KissKH",
+      "supportedTypes": [
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "InvalidPandaa",
+      "description": "Moflix German movie streams, adapted by Kotlinsyd",
+      "enabled": true,
+      "filename": "providers/moflix.js",
+      "id": "moflix",
+      "name": "Moflix",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Oppadrama Indonesian-subtitled movies and TV HLS streams",
+      "enabled": true,
+      "filename": "providers/oppadrama.js",
+      "id": "oppadrama",
+      "name": "Oppadrama",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Stormunblessed",
+      "description": "SeriesFlix Spanish/Latino series HLS streams (TV)",
+      "enabled": true,
+      "filename": "providers/seriesflix.js",
+      "id": "seriesflix",
+      "name": "SeriesFlix",
+      "supportedTypes": [
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Sokuja Indonesian-subtitled anime direct MP4 streams (TV)",
+      "enabled": true,
+      "filename": "providers/sokuja.js",
+      "id": "sokuja",
+      "name": "Sokuja",
+      "supportedTypes": [
+        "tv"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "SSRmovies Hindi/dual-audio movies (480p-1080p MKV, direct Google-hosted files)",
+      "enabled": true,
+      "filename": "providers/ssrmovies.js",
+      "id": "ssrmovies",
+      "name": "SSRmovies",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "saimuelbr",
+      "description": "TopFilmes Brazilian Portuguese dubbed MP4 streams (movie)",
+      "enabled": true,
+      "filename": "providers/topfilmes.js",
+      "id": "topfilmes",
+      "name": "TopFilmes",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "Kotlinsyd",
+      "description": "Ukrainian movies — HLS via ZetVideo (measured quality)",
+      "enabled": true,
+      "filename": "providers/uaflix.js",
+      "id": "uaflix",
+      "name": "UAFlix",
+      "supportedTypes": [
+        "movie"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "author": "TJ-Plugins",
+      "description": "VidNest multi-server HLS and direct MKV streams with subtitles",
+      "enabled": true,
+      "filename": "providers/vidnest.js",
+      "id": "vidnest",
+      "name": "VidNest",
+      "supportedTypes": [
+        "movie",
+        "tv"
       ],
       "version": "1.0.0"
     }

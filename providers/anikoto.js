@@ -454,7 +454,7 @@ async function getMediaMeta(id, mediaType = "tv") {
     try {
       const r = await fetch(`https://v3-cinemeta.strem.io/meta/${isTv ? "series" : "movie"}/${id}.json`, {
         headers: { "User-Agent": HEADERS["User-Agent"] },
-        signal: AbortSignal.timeout(6e3)
+        signal: AbortSignal.timeout(15e3)
       });
       if (r.ok) {
         const d = await r.json();
@@ -470,7 +470,7 @@ async function getMediaMeta(id, mediaType = "tv") {
     try {
       const r = await fetch(`https://api.tmdb.org/3/${endpoint}/${id}?api_key=${key}`, {
         headers: { "User-Agent": HEADERS["User-Agent"] },
-        signal: AbortSignal.timeout(6e3)
+        signal: AbortSignal.timeout(15e3)
       });
       if (r.ok) {
         const d = await r.json();
@@ -513,7 +513,7 @@ async function resolveMegaPlay(embedUrl) {
   try {
     const embRes = await fetch(embedUrl, {
       headers: { "User-Agent": HEADERS["User-Agent"], "Referer": `${BASE_URL}/` },
-      signal: AbortSignal.timeout(6e3)
+      signal: AbortSignal.timeout(15e3)
     });
     if (!embRes.ok)
       return null;
@@ -528,7 +528,7 @@ async function resolveMegaPlay(embedUrl) {
         "X-Requested-With": "XMLHttpRequest",
         "Referer": embedUrl
       },
-      signal: AbortSignal.timeout(6e3)
+      signal: AbortSignal.timeout(15e3)
     });
     if (!srcRes.ok)
       return null;
@@ -560,7 +560,7 @@ async function getStreams(tmdbId, mediaType = "tv", season = 1, episode = 1) {
       return [];
     const searchQuery = isTv && sNum > 1 ? `${meta.title} Season ${sNum}` : meta.title;
     const searchUrl = `${BASE_URL}/filter?keyword=${encodeURIComponent(searchQuery)}`;
-    const sRes = await fetch(searchUrl, { headers: HEADERS, signal: AbortSignal.timeout(8e3) });
+    const sRes = await fetch(searchUrl, { headers: HEADERS, signal: AbortSignal.timeout(20e3) });
     if (!sRes.ok)
       return [];
     const sHtml = await sRes.text();
@@ -589,7 +589,7 @@ async function getStreams(tmdbId, mediaType = "tv", season = 1, episode = 1) {
       return [];
     candidates.sort((a, b) => b.score - a.score);
     const best = candidates[0];
-    const watchRes = await fetch(best.href, { headers: HEADERS, signal: AbortSignal.timeout(8e3) });
+    const watchRes = await fetch(best.href, { headers: HEADERS, signal: AbortSignal.timeout(20e3) });
     if (!watchRes.ok)
       return [];
     const watchHtml = await watchRes.text();
@@ -599,7 +599,7 @@ async function getStreams(tmdbId, mediaType = "tv", season = 1, episode = 1) {
     const animeId = idMatch[1];
     const epListRes = await fetch(`${BASE_URL}/ajax/episode/list/${animeId}`, {
       headers: Object.assign({}, HEADERS, { "X-Requested-With": "XMLHttpRequest", "Referer": best.href }),
-      signal: AbortSignal.timeout(8e3)
+      signal: AbortSignal.timeout(20e3)
     });
     if (!epListRes.ok)
       return [];
@@ -615,7 +615,7 @@ async function getStreams(tmdbId, mediaType = "tv", season = 1, episode = 1) {
       return [];
     const srvListRes = await fetch(`${BASE_URL}/ajax/server/list?servers=${encodeURIComponent(serverIds)}`, {
       headers: Object.assign({}, HEADERS, { "X-Requested-With": "XMLHttpRequest", "Referer": best.href }),
-      signal: AbortSignal.timeout(8e3)
+      signal: AbortSignal.timeout(20e3)
     });
     if (!srvListRes.ok)
       return [];
@@ -639,7 +639,7 @@ async function getStreams(tmdbId, mediaType = "tv", season = 1, episode = 1) {
       try {
         const sGet = await fetch(`${BASE_URL}/ajax/server?get=${encodeURIComponent(srv.linkId)}`, {
           headers: Object.assign({}, HEADERS, { "X-Requested-With": "XMLHttpRequest", "Referer": best.href }),
-          signal: AbortSignal.timeout(6e3)
+          signal: AbortSignal.timeout(15e3)
         });
         if (!sGet.ok)
           return null;

@@ -42,6 +42,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 
+function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 // src/netmirror/constants.js
 var TMDB_API_KEY = "1865f43a0549ca50d341dd9ab8b29f49";
 var PLATFORM_MAP = {
@@ -106,6 +107,8 @@ var VERIFY_DELAY = 1e4;
 var APP_USER_AGENT = "Mozilla/5.0 (Linux; Android 12; RMX2117 Build/SP1A.210812.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.7727.55 Mobile Safari/537.36 /OS.Gatu v3.0";
 var cookieValue = "";
 var cookieTimestamp = 0;
+var cookieFailTimestamp = 0;
+var COOKIE_FAIL_TTL = 6e5;
 var cookieJar = [];
 var delayModeLogged = false;
 function setCookieValues(headers) {
@@ -155,7 +158,7 @@ function request(_0) {
     const cookieHeader = cookieHeaderFor(url);
     if (cookieHeader)
       headers.Cookie = cookieHeader;
-    const response = yield fetch(url, __spreadProps(__spreadValues({}, options), { headers }));
+    const response = yield fetch(url, __spreadProps(__spreadValues({}, options), { headers, signal: __timeoutSignal(2e4) }));
     rememberResponseCookies(response.headers, response.url || url);
     return response;
   });
@@ -195,7 +198,9 @@ function bypass(mainUrl) {
     var _a;
     if (cookieValue && Date.now() - cookieTimestamp < COOKIE_TTL)
       return cookieValue;
-    const base = String(mainUrl || "https://net52.cc").replace(/\/$/, "");
+    if (cookieFailTimestamp && Date.now() - cookieFailTimestamp < COOKIE_FAIL_TTL)
+      return "";
+    const base = String(mainUrl || "https://net89.cc").replace(/\/$/, "");
     const homeUrl = `${base}/mobile/home?app=1`;
     const appHeaders = {
       "User-Agent": APP_USER_AGENT,
@@ -211,7 +216,7 @@ function bypass(mainUrl) {
       const addhash = (_a = homeHtml.match(/data-addhash\s*=\s*["']([^"']+)["']/i)) == null ? void 0 : _a[1];
       if (!addhash)
         throw new Error("NetMirror mobile home did not provide data-addhash");
-      const userverUrl = `https://userver.net52.cc/?hee5=${encodeURIComponent(addhash)}&a=y&t=${Math.random()}`;
+      const userverUrl = `https://userver.net89.cc/?hee5=${encodeURIComponent(addhash)}&a=y&t=${Math.random()}`;
       const userverResponse = yield request(userverUrl, { headers: appHeaders });
       yield userverResponse.text();
       const verifyUrl = `${base}/mobile/verify2.php`;
@@ -251,6 +256,7 @@ function bypass(mainUrl) {
     } catch (error) {
       cookieValue = "";
       cookieTimestamp = 0;
+      cookieFailTimestamp = Date.now();
       console.error("[NetMirror] Mobile cookie verification failed:", error.message);
       return "";
     }
@@ -326,6 +332,10 @@ function getStreams(tmdbId, mediaType, season, episode) {
           if (streams && streams.length > 0)
             return streams;
         } catch (e) {
+          // A thrown search is a host-level failure (blocked/timeout);
+          // the other platforms share the same host, so stop here
+          // instead of repeating the same failure four times.
+          break;
         }
       }
       return [];
@@ -343,7 +353,7 @@ function fetchFromPlatform(platformKey, title, mediaType, season, episode, year)
 function fetchMobileContent(platformKey, platform, title, mediaType, season, episode, year) {
   return __async(this, null, function* () {
     var _a, _b;
-    const base = "https://net52.cc";
+    const base = "https://net89.cc";
     const cookie = yield bypass(base);
     const settings = globalThis.SCRAPER_SETTINGS || {};
     const cookies = [];
@@ -355,7 +365,8 @@ function fetchMobileContent(platformKey, platform, title, mediaType, season, epi
     const headers = __spreadProps(__spreadValues({}, BASE_HEADERS), { Cookie: cookies.join("; ") });
     const getJson = (_0, ..._1) => __async(this, [_0, ..._1], function* (url, referer = `${base}/home`, extraHeaders = {}) {
       const response = yield fetch(url, {
-        headers: __spreadValues(__spreadProps(__spreadValues({}, headers), { Referer: referer }), extraHeaders)
+        headers: __spreadValues(__spreadProps(__spreadValues({}, headers), { Referer: referer }), extraHeaders),
+        signal: __timeoutSignal(2e4)
       });
       if (!response.ok)
         throw new Error(`NetMirror mobile returned HTTP ${response.status}`);
@@ -496,4 +507,5 @@ function onSettings() {
     ];
   });
 }
-module.exports = { getStreams, onSettings };
+if (typeof module !== "undefined" && module.exports) { module.exports = { getStreams, onSettings }; }
+globalThis.getStreams = getStreams;
