@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scraply Speed Test</title>
+<style>body{background:#0a0a0c;color:#fff;font-family:system-ui,sans-serif;margin:0;padding:20px}h1{font-size:26px;margin:0 0 6px}p{color:#aaa;margin:0 0 16px}button{background:#14b8a6;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-size:16px;font-weight:600}.row{display:flex;justify-content:space-between;align-items:center;background:#16161a;border-radius:14px;padding:14px 16px;margin:8px 0}.name{font-weight:600}.badge{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}.fast{background:#14532d;color:#4ade80}.slow{background:#713f12;color:#facc15}.bad{background:#7f1d1d;color:#f87171}.wait{background:#26262c;color:#999}#sum{margin:14px 0;color:#ccc}</style></head>
+<body><h1>Scraply Speed Test</h1><p>Testing every plug on your network. Fast plugs first.</p>
+<button id="btn" onclick="run()">Test again</button><div id="sum"></div><div id="list"></div>
+<script>
+const PLUGS=[
+ {
+  "name": "4KHDHub",
+  "url": "https://4khdhub.lol"
+ },
+ {
+  "name": "Dexter",
+  "url": "https://dexter.pw"
+ },
+ {
+  "name": "Movix VF",
+  "url": "https://movix.club"
+ },
+ {
+  "name": "NetMirror",
+  "url": "https://net90.cc"
+ },
+ {
+  "name": "Purstream",
+  "url": "https://purstream.club"
+ },
+ {
+  "name": "Reanime",
+  "url": "https://reanime.to"
+ },
+ {
+  "name": "\ud83c\udff0 Castle",
+  "url": "https://api.hlowb.com"
+ },
+ {
+  "name": "\ud83e\udea8 VidRock",
+  "url": "https://vidrock.net"
+ },
+ {
+  "name": "MoviesDrive",
+  "url": "https://new7.moviesdrive.cyou"
+ },
+ {
+  "name": "Mapple",
+  "url": "https://mapple.fun"
+ },
+ {
+  "name": "MalluMV",
+  "url": "https://mallumv.study"
+ },
+ {
+  "name": "VidBolt",
+  "url": "https://vidbolt.xyz"
+ },
+ {
+  "name": "Vixsrc",
+  "url": "https://vixsrc.to"
+ },
+ {
+  "name": "MoviesBazar",
+  "url": "https://www.moviesbazar.media"
+ },
+ {
+  "name": "Pixeldrain",
+  "url": "https://pixeldrain.dev"
+ },
+ {
+  "name": "DesiFlix",
+  "url": "https://manifest.desitvhub.eu.org"
+ },
+ {
+  "name": "MoonVidmodyFilmDizi",
+  "url": "https://ha.vixolity.com"
+ },
+ {
+  "name": "CineCalidad",
+  "url": "https://www.cinecalidad.vg"
+ },
+ {
+  "name": "SeriesMetro",
+  "url": "https://www3.seriesmetro.net"
+ },
+ {
+  "name": "HackStore",
+  "url": "https://hackstore2.com"
+ },
+ {
+  "name": "Papadustream",
+  "url": "https://www.papadustream.club"
+ },
+ {
+  "name": "FilmNox",
+  "url": "https://filmynax.top"
+ },
+ {
+  "name": "Webflix",
+  "url": "https://webflix.art"
+ },
+ {
+  "name": "111477",
+  "url": "https://st.111477.xyz"
+ },
+ {
+  "name": "Altadefinizione",
+  "url": "https://v.vidxgo.co"
+ },
+ {
+  "name": "DonghuaStream",
+  "url": "https://donghuastream.org"
+ },
+ {
+  "name": "LuciferDonghua",
+  "url": "https://luciferdonghua.in"
+ },
+ {
+  "name": "7Movies",
+  "url": "https://vidlink.pro"
+ },
+ {
+  "name": "Anikoto",
+  "url": "https://anikoto.net"
+ },
+ {
+  "name": "AniZone",
+  "url": "https://anizone.to"
+ },
+ {
+  "name": "Flixtrz",
+  "url": "https://flixtrz.com"
+ },
+ {
+  "name": "GokuHD",
+  "url": "https://gokuhd.my"
+ },
+ {
+  "name": "Movy",
+  "url": "https://db.wecollege.net"
+ },
+ {
+  "name": "Neko-Sama",
+  "url": "https://neko-sama.fr"
+ },
+ {
+  "name": "RogMovies",
+  "url": "https://rogmovies.hair"
+ },
+ {
+  "name": "Sekai",
+  "url": "https://sekai.one"
+ },
+ {
+  "name": "VegaMovies",
+  "url": "https://vegamoviez.im"
+ },
+ {
+  "name": "67Movies",
+  "url": "https://67movies.net"
+ },
+ {
+  "name": "Aflaam",
+  "url": "https://aflaam.com"
+ },
+ {
+  "name": "ArabSeed",
+  "url": "https://myseed.sbs"
+ },
+ {
+  "name": "Egywatch",
+  "url": "https://vidspeed.org"
+ },
+ {
+  "name": "Frembed",
+  "url": "https://frembed.blog"
+ },
+ {
+  "name": "Huhu",
+  "url": "https://huhu.to"
+ },
+ {
+  "name": "JetFilmizle",
+  "url": "https://jetfilmizle.uk"
+ },
+ {
+  "name": "KickAssAnime",
+  "url": "https://kaa.al"
+ },
+ {
+  "name": "Kinostrain",
+  "url": "https://kinostrain.com"
+ },
+ {
+  "name": "KissKH",
+  "url": "https://kisskh.ovh"
+ },
+ {
+  "name": "Moflix",
+  "url": "https://moflix-stream.xyz"
+ },
+ {
+  "name": "Oppadrama",
+  "url": "https://oppadrama.io"
+ },
+ {
+  "name": "SeriesFlix",
+  "url": "https://seriesflixhd.homes"
+ },
+ {
+  "name": "Sokuja",
+  "url": "https://x7.sokuja.uk"
+ },
+ {
+  "name": "SSRmovies",
+  "url": "https://site9.ssrmovies.page"
+ },
+ {
+  "name": "TopFilmes",
+  "url": "https://www.topfilmes.biz"
+ },
+ {
+  "name": "UAFlix",
+  "url": "https://uafix.net"
+ },
+ {
+  "name": "VidNest",
+  "url": "https://vidnest.fun"
+ }
+];
+let results=[];
+function render(){const rank={fast:0,slow:1,bad:2,wait:3};const sorted=[...results].sort((a,b)=>rank[a.s]-rank[b.s]||a.ms-b.ms);
+document.getElementById('list').innerHTML=sorted.map(r=>`<div class="row"><span class="name">${r.name}</span><span class="badge ${r.s}">${r.s=='wait'?'Testing':r.s=='bad'?'Not working':(r.ms/1000).toFixed(1)+'s '+(r.s=='fast'?'Fast':'Slow')}</span></div>`).join('');
+const f=results.filter(r=>r.s=='fast').length,sl=results.filter(r=>r.s=='slow').length,b=results.filter(r=>r.s=='bad').length;
+document.getElementById('sum').textContent=`Fast ${f} · Slow ${sl} · Not working ${b} · Total ${results.length}`;}
+async function test(p){const t0=performance.now();try{const c=new AbortController();setTimeout(()=>c.abort(),8000);
+await fetch(p.url+'/?_='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal});
+const ms=performance.now()-t0;return{name:p.name,ms,s:ms<2500?'fast':'slow'};}catch(e){return{name:p.name,ms:99999,s:'bad'};}}
+async function run(){document.getElementById('btn').disabled=true;results=PLUGS.map(p=>({name:p.name,ms:99998,s:'wait'}));render();
+let i=0;async function worker(){while(i<PLUGS.length){const idx=i++;results[idx]=await test(PLUGS[idx]);render();}}
+await Promise.all(Array.from({length:6},worker));document.getElementById('btn').disabled=false;}
+run();
+</script></body></html>
