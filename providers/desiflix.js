@@ -58,3 +58,92 @@ function formatDesiFlixRow(meta, quality, lang, hayLower, url, metaStr) {
   return row;
 }
 function getStreams(_0x151035,_0x1d5d5f,_0x4a4a6f,_0xe39a47){var _0x1d3ba2={_0x376f8b:0x23e,_0x3e88d4:0x226,_0x234014:0x23b,_0x5f2b9a:0x224,_0x5036b8:0x1f3,_0x5a64b4:0x1ec,_0xe7a027:0x232,_0x537b91:0x202},_0x2bcd9a={_0x3f06da:0x203},_0x29df05={_0x448346:0x23c,_0x266da8:0x23c};return __async(this,null,function*(){var _0x2cbeaf=_0x5931,_0x30b586=_0x1d5d5f==='tv'||_0x1d5d5f==='series';log(_0x2cbeaf(0x1f6)+_0x151035+_0x2cbeaf(_0x1d3ba2._0x376f8b)+_0x1d5d5f+_0x2cbeaf(0x1f0)+_0x4a4a6f+_0x2cbeaf(_0x1d3ba2._0x3e88d4)+_0xe39a47);var _0x21d9e5=yield getTMDBDetails(_0x151035,_0x1d5d5f),_0xcfc11=_0x21d9e5['imdbId']||_0x151035,_0x5e2034='';if(_0x30b586){var _0x8318cb=_0x4a4a6f!=null?_0x4a4a6f:0x1,_0x476b1f=_0xe39a47!=null?_0xe39a47:0x1;_0x5e2034=DESIFLIX_BASE+'/stream/series/'+_0xcfc11+':'+_0x8318cb+':'+_0x476b1f+'.json';}else _0x5e2034=DESIFLIX_BASE+'/stream/movie/'+_0xcfc11+_0x2cbeaf(0x21c);log('Fetching\x20streams\x20from:\x20'+_0x5e2034);var _0x1ff470=yield fetchJson(_0x5e2034);if((!_0x1ff470||!_0x1ff470[_0x2cbeaf(0x23b)]||!_0x1ff470[_0x2cbeaf(0x23b)]['length'])&&_0x21d9e5[_0x2cbeaf(0x22d)]){var _0x11e4d1=_0x30b586?DESIFLIX_BASE+_0x2cbeaf(0x1e7)+_0x151035+':'+(_0x4a4a6f||0x1)+':'+(_0xe39a47||0x1)+'.json':DESIFLIX_BASE+'/stream/movie/'+_0x151035+'.json';log('Retrying\x20with\x20fallback\x20endpoint:\x20'+_0x11e4d1),_0x1ff470=yield fetchJson(_0x11e4d1);}if(!_0x1ff470||!_0x1ff470[_0x2cbeaf(0x23b)]||!_0x1ff470[_0x2cbeaf(_0x1d3ba2._0x234014)][_0x2cbeaf(0x20f)])return log(_0x2cbeaf(_0x1d3ba2._0x5f2b9a)),[];var _0x143585=[],_0x4c94ec={};for(var _0x217402=0x0;_0x217402<_0x1ff470[_0x2cbeaf(_0x1d3ba2._0x234014)]['length'];_0x217402++){var _0x2af0ce=_0x1ff470['streams'][_0x217402],_0x336fb5=_0x2af0ce[_0x2cbeaf(_0x1d3ba2._0x5036b8)]||_0x2af0ce[_0x2cbeaf(_0x1d3ba2._0x5a64b4)];if(!_0x336fb5||_0x4c94ec[_0x336fb5])continue;_0x4c94ec[_0x336fb5]=!![];var _0x387647=((_0x2af0ce[_0x2cbeaf(_0x1d3ba2._0xe7a027)]||'')+'\x20'+(_0x2af0ce['name']||'')+'\x20'+_0x336fb5)['toLowerCase'](),_0xf21667='1080p';if(_0x387647[_0x2cbeaf(0x23c)]('2160')!==-0x1||_0x387647['indexOf']('4k')!==-0x1)_0xf21667=_0x2cbeaf(0x1ef);else{if(_0x387647['indexOf']('720')!==-0x1)_0xf21667='720p';else{if(_0x387647[_0x2cbeaf(0x23c)](_0x2cbeaf(0x211))!==-0x1)_0xf21667='480p';}}var _0x5c0eb6=parseLanguage(_0x387647),_0x2ae4a4=buildDropdownMetadata(_0x21d9e5,_0xf21667,_0x30b586,_0x4a4a6f,_0xe39a47,_0x2af0ce);_0x143585[_0x2cbeaf(_0x1d3ba2._0x537b91)](formatDesiFlixRow(_0x21d9e5,_0xf21667,_0x5c0eb6,_0x387647,_0x336fb5,_0x2ae4a4));}function _0x413fb1(_0x2c8dd3){var _0x59eef5=_0x2cbeaf,_0x5af0d2=_0x2c8dd3['toLowerCase']();if(_0x5af0d2[_0x59eef5(_0x29df05._0x448346)]('2160p')!==-0x1||_0x5af0d2[_0x59eef5(0x23c)]('4k')!==-0x1)return 0x870;if(_0x5af0d2[_0x59eef5(_0x29df05._0x266da8)](_0x59eef5(0x213))!==-0x1)return 0x438;if(_0x5af0d2['indexOf'](_0x59eef5(0x1f8))!==-0x1)return 0x2d0;if(_0x5af0d2[_0x59eef5(_0x29df05._0x266da8)](_0x59eef5(0x20b))!==-0x1)return 0x1e0;return 0x0;}return _0x143585[_0x2cbeaf(0x1f1)](function(_0x44ed16,_0x240b31){var _0x373e3e=_0x2cbeaf;return _0x413fb1(_0x240b31['name'])-_0x413fb1(_0x44ed16[_0x373e3e(_0x2bcd9a._0x3f06da)]);}),log('Returning\x20'+_0x143585['length']+_0x2cbeaf(0x22f)),_0x143585;});}typeof module!=='undefined'&&module['exports']?module['exports']={'getStreams':getStreams}:global['getStreams']=getStreams;
+
+// PlugX emoji row format (PlavioHD style) — appended 2026-12-27
+// PlugX emoji row format wrapper (PlavioHD style), appended per plug.
+// DesiFlix replaced with manifest display name. Only real data already
+// in name/title/row fields is used; missing lines are hidden.
+;(function () {
+  var PLUG = "DesiFlix";
+  var orig = null;
+  try { orig = (typeof module !== "undefined" && module.exports && module.exports.getStreams) || null; } catch (e) {}
+  if (!orig) { try { orig = (typeof globalThis !== "undefined" && globalThis.getStreams) || null; } catch (e) {} }
+  if (!orig) { try { orig = (typeof global !== "undefined" && global.getStreams) || null; } catch (e) {} }
+  if (!orig || orig.__plugxEmoji) return;
+
+  var FLAGS = { hindi: "🇮🇳", english: "🇬🇧", tamil: "🇮🇳", telugu: "🇮🇳", malayalam: "🇮🇳", kannada: "🇮🇳", bengali: "🇮🇳", punjabi: "🇮🇳", marathi: "🇮🇳", urdu: "🇵🇰", arabic: "🇸🇦", turkish: "🇹🇷", spanish: "🇪🇸", french: "🇫🇷", german: "🇩🇪", portuguese: "🇧🇷", italian: "🇮🇹", ukrainian: "🇺🇦", russian: "🇷🇺", indonesian: "🇮🇩", japanese: "🇯🇵", korean: "🇰🇷", chinese: "🇨🇳", polish: "🇵🇱" };
+  function clean(s) { return String(s == null ? "" : s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, " ").replace(/\s+/g, " ").trim(); }
+  function qLabel(q) {
+    if (!q) return null;
+    var m = String(q).match(/(2160|1440|1080|720|576|480|360|240)p?/i);
+    if (m) { var n = m[1]; return n === "2160" ? "4K" : n === "1080" ? "FHD" : n === "720" ? "HD" : n + "p"; }
+    if (/4k|uhd/i.test(q)) return "4K";
+    if (/fhd/i.test(q)) return "FHD";
+    if (/^hd$/i.test(String(q).trim())) return "HD";
+    return null;
+  }
+  function fmtRow(row) {
+    if (!row || typeof row !== "object" || !row.name) return row;
+    var name = String(row.name);
+    if (name.indexOf("🔥") === 0) return row;
+    var title = clean(row.title || "");
+    var segs = name.split("|").map(function (s) { return clean(s); }).filter(Boolean);
+    var head = segs.shift() || "";
+    var all = clean(name + " " + title);
+    // quality
+    var quality = row.quality || (all.match(/\b(2160|1440|1080|720|576|480|360|240)p\b/i) || [])[0] || null;
+    var label = qLabel(quality);
+    // episode
+    var ep = (all.match(/\bS(\d{1,2})\s?E(\d{1,3})\b/i) || []);
+    var epStr = ep.length ? "S" + ("0" + ep[1]).slice(-2) + " E" + ("0" + ep[2]).slice(-2) : null;
+    // title + year from head: strip plug, quality, episode
+    var t = head;
+    if (PLUG) t = t.replace(new RegExp("\\b" + PLUG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i"), " ");
+    t = t.replace(/\b(2160|1440|1080|720|576|480|360|240)p\b/gi, " ").replace(/\bS\d{1,2}\s?E\d{1,3}\b/gi, " ").replace(/\s+/g, " ").trim();
+    var years = t.match(/\b(19|20)\d{2}\b/g) || [];
+    var year = years.length ? years[years.length - 1] : null;
+    if (year) { var yi = t.lastIndexOf(year); t = (t.slice(0, yi) + t.slice(yi + year.length)).replace(/\s+/g, " ").trim(); }
+    // classify remaining segments
+    var size = null, ext = null, lang = null, extra = [];
+    segs.forEach(function (s) {
+      if (!size && /^\d+(\.\d+)?\s?(GB|MB|GiB|MiB)$/i.test(s)) size = s.replace(/iB$/i, "B");
+      else if (!ext && /^(MKV|MP4|HLS|M3U8|AVI|WEBM|TS)$/i.test(s)) ext = s.toUpperCase();
+      else if (!lang && s.length <= 40 && !/\d{4}/.test(s) && /(hindi|english|tamil|telugu|malayalam|kannada|bengali|punjabi|marathi|urdu|arabic|turkish|spanish|french|german|portuguese|italian|ukrainian|russian|indonesian|japanese|korean|chinese|polish|original|dual|multi|sub|dub)/i.test(s)) lang = s;
+      else extra.push(s);
+    });
+    if (!size) { var sm = all.match(/\b\d+(\.\d+)?\s?(GB|MB)\b/i); if (sm) size = sm[0].replace(/\s+/, " "); }
+    if (row.size && typeof row.size === "string" && /\d/.test(row.size) && !size) size = row.size;
+    if (!lang && row.language) lang = clean(row.language);
+    // source / codec / audio from file segment + title (real tokens only)
+    var src = (all.match(/\b(WEB[- ]?DL|WEBRip|BluRay|BRRip|HDRip|DVDRip|HDTV|CAM|TS)\b/i) || [])[0] || null;
+    var codec = (all.match(/\b(H\.?264|H\.?265|x264|x265|HEVC|AV1|VP9)\b/i) || [])[0] || null;
+    var audio = (all.match(/\b(AAC|EAC3|AC3|DTS(?:-HD)?|TrueHD|Atmos|MP3|Opus)(?:\s?[257]\.\d)?\b/i) || [])[0] || null;
+    var lines = [];
+    lines.push("🔥 " + (label || ext || PLUG));
+    if (t) lines.push("🎬 " + t + (year ? " (" + year + ")" : "") + (epStr ? " " + epStr : ""));
+    var vline = [src ? src.replace(/WEB\s?DL/i, "WEB-DL") : null, codec ? codec.replace(/^H265$/i, "H.265").replace(/^H264$/i, "H.264") : null, (!src && !codec) ? ext : null].filter(Boolean).join(" ");
+    if (vline) lines.push("🎥 " + vline);
+    var aline = [];
+    if (audio) aline.push(audio.toUpperCase().replace(/^EAC3/, "EAC3"));
+    if (lang) {
+      var lf = lang.split(/[,+/&]/).map(function (p) { p = p.trim(); var f = FLAGS[p.toLowerCase()]; return f ? f + " " + p : p; }).join(" / ");
+      aline.push(lf);
+    }
+    if (aline.length) lines.push("🎧 " + aline.join(" "));
+    if (size) lines.push("📦 " + size);
+    lines.push("💻 Web Link 🔍 " + PLUG);
+    row.name = lines.join("\n");
+    return row;
+  }
+  function wrapped() {
+    var args = arguments;
+    return Promise.resolve(orig.apply(this, args)).then(function (rows) {
+      if (Array.isArray(rows)) rows.forEach(fmtRow);
+      return rows;
+    });
+  }
+  wrapped.__plugxEmoji = true;
+  try { if (typeof module !== "undefined" && module.exports) module.exports.getStreams = wrapped; } catch (e) {}
+  try { if (typeof globalThis !== "undefined") globalThis.getStreams = wrapped; } catch (e) {}
+  try { if (typeof global !== "undefined") global.getStreams = wrapped; } catch (e) {}
+})();
