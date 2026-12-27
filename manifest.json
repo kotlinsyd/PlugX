@@ -1,6 +1,6 @@
 {
   "name": "Scraply",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "icon": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/icon.svg",
   "logo": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/icon.svg",
   "scrapers": [
@@ -15,7 +15,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Kotlinsyd",
@@ -28,7 +28,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "wooodyhood",
@@ -41,7 +41,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -54,7 +54,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "wooodyhood",
@@ -67,7 +67,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -80,7 +80,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -93,7 +93,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -106,7 +106,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Nuvio Team",
@@ -119,7 +119,7 @@
         "movie",
         "tv"
       ],
-      "version": "2.0.4"
+      "version": "2.0.5"
     },
     {
       "author": "Kotlinsyd",
@@ -132,7 +132,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Kotlinsyd",
@@ -144,7 +144,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "author": "Kotlinsyd",
@@ -157,7 +157,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "Public repo",
@@ -170,7 +170,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Plavio",
@@ -182,7 +182,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.7"
+      "version": "1.0.8"
     },
     {
       "author": "Plavio",
@@ -194,7 +194,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "2.0.6"
+      "version": "2.0.7"
     },
     {
       "author": "Nuvio Team",
@@ -207,7 +207,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "MoOnCrOwN",
@@ -220,7 +220,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "KennethJYS",
@@ -232,7 +232,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.7"
+      "version": "1.0.8"
     },
     {
       "author": "KennethJYS",
@@ -244,7 +244,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "author": "KennethJYS",
@@ -257,7 +257,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.6"
+      "version": "1.0.7"
     },
     {
       "author": "Gowaru",
@@ -270,7 +270,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "Kotlinsyd",
@@ -283,7 +283,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "Gowaru",
@@ -296,7 +296,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "author": "Kotlinsyd",
@@ -309,7 +309,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "author": "Kotlinsyd",
@@ -322,7 +322,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Kotlinsyd",
@@ -335,7 +335,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Kotlinsyd",
@@ -348,7 +348,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Anh Pham",
@@ -361,7 +361,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Chole Bhature",
@@ -374,7 +374,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Chole Bhature",
@@ -387,7 +387,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Chole Bhature",
@@ -400,7 +400,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Chole Bhature",
@@ -412,7 +412,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Anh Pham",
@@ -425,7 +425,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Gowaru",
@@ -437,7 +437,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Chole Bhature",
@@ -449,7 +449,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "Gowaru",
@@ -461,7 +461,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Chole Bhature",
@@ -473,7 +473,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "author": "KhooLy",
@@ -486,7 +486,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -498,7 +498,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -510,7 +510,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -522,7 +522,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "yorik100",
@@ -535,7 +535,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "InvalidPandaa",
@@ -548,7 +548,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "port: @keyiflerolsun / nuvio: Wekmed",
@@ -560,7 +560,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -573,7 +573,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -585,7 +585,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -597,7 +597,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "InvalidPandaa",
@@ -609,7 +609,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -622,7 +622,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Stormunblessed",
@@ -634,7 +634,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -646,7 +646,7 @@
       "supportedTypes": [
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -658,7 +658,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "saimuelbr",
@@ -670,7 +670,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "Kotlinsyd",
@@ -682,7 +682,7 @@
       "supportedTypes": [
         "movie"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "author": "TJ-Plugins",
@@ -695,7 +695,7 @@
         "movie",
         "tv"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     }
   ]
 }
