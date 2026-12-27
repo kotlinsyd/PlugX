@@ -1,5 +1,5 @@
 // 111477 — wraps the official 111477 addon (st.111477.xyz) from the
-// device. PlugX v1.0.3: house row format, batch D.
+// device. PlugX v1.0.4: full details in name too (Nuvio test), size formatted.
 // device. The plug asks st. for streams itself, on the user's own
 // connection, and returns the worker links st. mints. No Plavio
 // server is involved at any point.
@@ -162,9 +162,16 @@ async function getStreams(tmdbId, mediaType, season, episode) {
       var rowName = meta.title
         ? (meta.title + " " + (meta.year || "") + " 111477 " + (q || "")).replace(/\s+/g, " ").trim()
         : "111477" + (q ? " " + q : "");
-      var row = { url: url, name: rowName, title: parts.join("  |  ") };
+      // v1.0.4 test: full details also in name (Nuvio shows name, hides title;
+      // Plavio shows both). Only real parsed data. Size formatted, never raw bytes.
+      var nameParts = [rowName];
+      if (lang) nameParts.push(lang);
+      if (sz !== undefined) nameParts.push(humanSize(sz));
+      if (ext) nameParts.push(ext);
+      if (clean) nameParts.push(clean);
+      var row = { url: url, name: nameParts.join(" | "), title: parts.join("  |  ") };
       if (q) row.quality = q;
-      if (sz !== undefined) row.size = sz;
+      if (sz !== undefined) row.size = humanSize(sz);
       if (lang !== "Original") row.language = lang;
       out.push(row);
     }
