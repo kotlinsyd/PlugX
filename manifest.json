@@ -1,6 +1,8 @@
 {
-  "name": "PlugX",
-  "version": "1.0.3",
+  "name": "Scraply",
+  "version": "1.0.4",
+  "icon": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/icon.svg",
+  "logo": "https://raw.githubusercontent.com/kotlinsyd/PlugX/main/icon.svg",
   "scrapers": [
     {
       "author": "Nuvio Team",
