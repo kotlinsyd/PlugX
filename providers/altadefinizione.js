@@ -203,7 +203,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     function addRow(url, headers) {
       if (!url || url.indexOf("http") !== 0 || seen[url]) return;
       seen[url] = true;
-      out.push({ url: url, name: rowName, title: rowTitle, language: "Italian", headers: headers });
+      out.push({ url: url, name: rowName + " | Italian | M3U8", title: rowTitle, language: "Italian", headers: headers });
     }
 
     var vxUrl = await vidxgoEmbed(num, mediaType, season, episode);

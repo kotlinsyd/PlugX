@@ -164,7 +164,7 @@ async function getStreams(tmdbId, mediaType = "movie", season = 1, episode = 1) 
       for (const server of servers.slice(0, 1)) {
         const resolved = await resolvePlayer(server.src);
         if (!resolved) continue;
-        const name = [meta.title, meta.year || "", "KickAssAnime", resolved.quality].filter(Boolean).join(" ") + seStr;
+        const name = [meta.title, meta.year || "", "KickAssAnime", resolved.quality].filter(Boolean).join(" ") + seStr + " | " + ["HLS", lang.label, server.name || "VidStreaming"].filter(Boolean).join(" | ");
         const title = [resolved.quality, "HLS", lang.label, server.name || "VidStreaming"].filter(Boolean).join(" • ");
         const headers = { "User-Agent": UA, "Referer": "https://krussdomi.com/" };
         const row = {

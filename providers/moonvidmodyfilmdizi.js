@@ -49,7 +49,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
                 const rowName = (title + " " + year + " Vidmody").replace(/\s+/g, " ").trim();
                 return [{
                     url: targetUrl,
-                    name: rowName,
+                    name: rowName + " | Turkish",
                     title: "🌐 Turkish",
                     language: "Turkish",
                     headers: {

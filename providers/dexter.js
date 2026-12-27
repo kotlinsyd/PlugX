@@ -186,10 +186,12 @@ function getStreams(tmdbId, mediaType, season, episode) {
         var ext = extOf(r.file.url, "mkv");
         var size = formatSize(r.file.sizeBytes);
         return {
-          name: "Dexter" + (q ? " " + q : ""),
+          // Full details in name too (Nuvio shows name, hides title).
+          name: ["Dexter" + (q ? " " + q : ""), size, ext].filter(Boolean).join(" | "),
           title: houseTitle([q ? "📺 " + q : null, ext ? "🎞️ " + ext : null, size ? "💾 " + size : null]),
           url: r.file.url,
           quality: q,
+          size: size || undefined,
           headers: PLAYBACK_HEADERS
         };
       });

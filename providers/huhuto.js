@@ -271,7 +271,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
       var quality = s.quality || "";
       if (isHls) quality = (await measureQuality(s.url, s.headers)) || quality;
       var lang = s.langs.map(function (l) { return LANG[l] || String(l).toUpperCase(); }).join("/");
-      var name = [meta.title, meta.year || "", "Huhu", quality].filter(Boolean).join(" ") + seStr;
+      var name = [meta.title, meta.year || "", "Huhu", quality].filter(Boolean).join(" ") + seStr + " | " + [isHls ? "HLS" : "MP4", lang, s.host].filter(Boolean).join(" | ");
       var title = [quality, isHls ? "HLS" : "MP4", lang, s.host].filter(Boolean).join(" \u2022 ");
       return {
         name: name,

@@ -173,7 +173,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
         if (q === null) return null;
         let host = "";
         try { host = embed.split("/")[2]; } catch (e) {}
-        return { url: url, name: __houseName(meta, "Egywatch", q), title: [q, "HLS", "Arabic", host].filter(Boolean).join(" \u2022 "), quality: q || "HLS", type: "m3u8", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "egywatch" };
+        return { url: url, name: __houseName(meta, "Egywatch", q) + " | " + ["HLS", "Arabic", host].filter(Boolean).join(" | "), title: [q, "HLS", "Arabic", host].filter(Boolean).join(" \u2022 "), quality: q || "HLS", type: "m3u8", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "egywatch" };
       } catch (e) { return null; }
     }));
     const out = [];

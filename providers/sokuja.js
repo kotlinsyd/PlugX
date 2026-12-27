@@ -172,7 +172,7 @@ async function getStreams(tmdbId, mediaType = "movie", season = 1, episode = 1) 
       const isMp4 = /\.mp4(\?|$)/i.test(url) || String(mir.embedType || "").toLowerCase() === "mp4";
       const isHls = /\.m3u8(\?|$)/i.test(url);
       if (!isMp4 && !isHls) continue; // direct files only, no embed pages
-      const name = [meta.title, meta.year || "", "Sokuja", quality].filter(Boolean).join(" ") + seStr;
+      const name = [meta.title, meta.year || "", "Sokuja", quality].filter(Boolean).join(" ") + seStr + " | " + [isHls ? "HLS" : "MP4", "Sub Indo", mir.serverName || ""].filter(Boolean).join(" | ");
       const title = [quality, isHls ? "HLS" : "MP4", "Sub Indo", mir.serverName || ""].filter(Boolean).join(" • ");
       const headers = { "User-Agent": UA, "Referer": BASE_URL + "/" };
       rows.push({

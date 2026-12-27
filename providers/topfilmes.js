@@ -136,7 +136,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
             size >= 700 ? "720p" : size >= 460 ? "480p" : size > 0 ? size + "p" : "";
           const headers = { "User-Agent": UA, "Referer": BASE_URL + "/" };
           rows.push({
-            name: [meta.title, meta.year, "TopFilmes", quality].filter(Boolean).join(" "),
+            name: [meta.title, meta.year, "TopFilmes", quality].filter(Boolean).join(" ") + " | MP4 | PT-BR Dublado",
             description: [quality, "MP4", "PT-BR Dublado"].filter(Boolean).join(" \u2022 "),
             title: [quality, "MP4", "PT-BR Dublado"].filter(Boolean).join(" \u2022 "),
             url: src,

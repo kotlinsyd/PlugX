@@ -141,7 +141,7 @@ async function resolveSource(page, source, meta) {
                   source.type === "altyazili" ? "Turkish Sub" : "Original";
     return {
       url: url,
-      name: __houseName(meta, "JetFilmizle", q),
+      name: __houseName(meta, "JetFilmizle", q) + " | " + ["HLS", label].filter(Boolean).join(" | "),
       title: [q, "HLS", label].filter(Boolean).join(" \u2022 "),
       quality: q || "HLS",
       type: "m3u8",

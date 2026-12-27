@@ -140,8 +140,10 @@ function formatCholeCard(opt) {
   else if (res.indexOf('720') !== -1) qualitySlug = '720p';
   else if (res.indexOf('480') !== -1) qualitySlug = '480p';
 
+  var cleanLangs = uniqueLangs.map(function(l) { return String(l).replace(/[^\x00-\x7F]+/g, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  var nameDetails = [cleanLangs.length ? cleanLangs.join(' + ') : '', size, filename].filter(Boolean);
   return {
-    name: ((opt.title || 'Unknown') + (opt.year ? (' ' + opt.year) : '') + ' AniZone ' + qualitySlug).trim(),
+    name: ((opt.title || 'Unknown') + (opt.year ? (' ' + opt.year) : '') + ' AniZone ' + qualitySlug).trim() + (nameDetails.length ? ' | ' + nameDetails.join(' | ') : ''),
     description: body,
     title: filename + (uniqueLangs.length ? (' ' + uniqueLangs.join(' ')) : ''),
     quality: qualitySlug,

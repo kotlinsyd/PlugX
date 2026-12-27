@@ -417,7 +417,7 @@ function getStreams(tmdbId, type, season, episode) {
                     var ext = extOf(link.url, link.meta.title);
                     var fileName = cleanName(link.meta.title);
                     return {
-                      name: houseName(title, year, '4KHDHub', q),
+                      name: houseName(title, year, '4KHDHub', q) + ([lang, sizeText, ext, fileName].filter(Boolean).length ? ' | ' + [lang, sizeText, ext, fileName].filter(Boolean).join(' | ') : ''),
                       title: houseTitle([
                         q ? '📺 ' + q : null,
                         lang ? '🌐 ' + lang : null,
@@ -427,7 +427,7 @@ function getStreams(tmdbId, type, season, episode) {
                       ]),
                       url: link.url,
                       quality: q || undefined,
-                      size: sizeBytes > 0 ? sizeBytes : undefined,
+                      size: sizeText || undefined,
                       language: lang || undefined,
                       behaviorHints: {
                         bingeGroup: '4khdhub-' + link.source

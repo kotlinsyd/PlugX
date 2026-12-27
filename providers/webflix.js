@@ -183,14 +183,16 @@ if (__provider && __provider.getStreams) {
       if (sz !== undefined) parts.push("💾 " + humanSize(sz));
       if (ext) parts.push("🎞️ " + ext);
       if (info) parts.push("ℹ️ " + info);
+      var nameDetails = [lang, sz !== undefined ? humanSize(sz) : "", ext, info].filter(Boolean).join(" | ");
       if (title) {
         row.name = (title + " " + year + " " + PLUG_NAME + " " + q).replace(/\s+/g, " ").trim();
-      } else if (q) {
-        row.name = String(r.name || PLUG_NAME) + " " + q;
+      } else {
+        row.name = String(r.name || PLUG_NAME) + (q ? " " + q : "");
       }
+      if (nameDetails) row.name = row.name + " | " + nameDetails;
       row.title = parts.length ? parts.join("  |  ") : r.title;
       if (q) row.quality = q; else delete row.quality;
-      if (sz !== undefined) row.size = sz; else if (typeof row.size === "string") delete row.size;
+      if (sz !== undefined) row.size = humanSize(sz); else if (typeof row.size === "string" || typeof row.size === "number") delete row.size;
       return row;
     });
   }

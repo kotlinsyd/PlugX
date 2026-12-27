@@ -91,14 +91,20 @@ function houseRow(meta, fname, sizeText, href) {
   if (sizeBytes !== null) parts.push("💾 " + humanSize(sizeBytes));
   if (ext) parts.push("🎞️ " + ext);
   if (clean) parts.push("ℹ️ " + clean);
+  // Full details in name too (Nuvio shows name, hides title).
+  const nameParts = [name];
+  if (lang) nameParts.push(lang);
+  if (sizeBytes !== null) nameParts.push(humanSize(sizeBytes));
+  if (ext) nameParts.push(ext);
+  if (clean) nameParts.push(clean);
   const row = {
     url: href,
-    name: name,
+    name: nameParts.join(" | "),
     title: parts.join("  |  "),
     headers: { "User-Agent": UA }
   };
   if (q) row.quality = q;
-  if (sizeBytes !== null) row.size = sizeBytes;
+  if (sizeBytes !== null) row.size = humanSize(sizeBytes);
   if (lang) row.language = lang;
   return row;
 }

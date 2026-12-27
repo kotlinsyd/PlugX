@@ -501,7 +501,7 @@ function formatCholeCard(opt) {
   const line4 = `\u{1F3F7}\uFE0F ${opt.server || "Anikoto"} (${isDub ? "DUB" : "SUB"}) \u2022 \u{1F517} Anikoto`;
   const body = [line1, line2, line3, line4].join(" ");
   return {
-    name: `${titleStr}${opt.year ? " " + opt.year : ""} Anikoto 1080p`,
+    name: `${titleStr}${opt.year ? " " + opt.year : ""} Anikoto 1080p | ${isDub ? "English DUB" : "Japanese SUB"} | M3U8 | ${filename}${opt.server ? " | " + opt.server : ""}`,
     description: body,
     title: `${filename} ${isDub ? "English DUB" : "Japanese SUB"}`, 
     quality: "1080p",

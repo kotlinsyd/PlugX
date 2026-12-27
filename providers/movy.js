@@ -950,7 +950,7 @@ async function getStreamsHouse(tmdbId, mediaType, season, episode){
     var q=__houseQuality(r.quality);
     var server=(String(r.name||"").match(/^(?:Movy|7Movies)\s+([A-Za-z]+)\s*-/)||[])[1]||"";
     var out=Object.assign({},r);
-    out.name=[title||"Movy",year,"Movy",q].filter(Boolean).join(" ")+se;
+    out.name=[title||"Movy",year,"Movy",q].filter(Boolean).join(" ")+se+" | "+[/\.m3u8/i.test(r.url)?"HLS":"MP4",server].filter(Boolean).join(" | ");
     out.title=[q, /\.m3u8/i.test(r.url)?"HLS":"MP4", server].filter(Boolean).join(" \u2022 ");
     out.description=out.title;
     out.quality=q||r.quality;

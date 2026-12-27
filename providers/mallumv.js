@@ -233,13 +233,13 @@ function getStreams(tmdbId, mediaType, season, episode) {
                 var bytes = sizeBytes(it.label);
                 return found.map(function (u) {
                   var row = {
-                    name: (title + " " + (year || "") + " MalluMV " + ql).replace(/\s+/g, " ").trim(),
+                    name: (title + " " + (year || "") + " MalluMV " + ql).replace(/\s+/g, " ").trim() + (bytes > 0 ? " | " + humanSize(bytes) : ""),
                     title: "📺 " + ql + (bytes > 0 ? "  |  💾 " + humanSize(bytes) : ""),
                     url: u,
                     quality: ql,
                     headers: PLAYBACK_HEADERS
                   };
-                  if (bytes > 0) row.size = bytes;
+                  if (bytes > 0) row.size = humanSize(bytes);
                   return row;
                 });
               });

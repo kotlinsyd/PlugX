@@ -115,7 +115,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
             var seStr = type === "tv"
               ? " S" + String(sea).padStart(2, "0") + "E" + String(ep).padStart(2, "0") : "";
             var name = [meta.title || "Stream", meta.year || "", "VidNest", quality]
-              .filter(Boolean).join(" ") + seStr;
+              .filter(Boolean).join(" ") + seStr + " | " + [isMp4 ? "MKV/MP4" : "HLS", a.prov.name, lang].filter(Boolean).join(" | ");
             var title = [quality, isMp4 ? "MKV/MP4" : "HLS", a.prov.name, lang]
               .filter(Boolean).join(" \u2022 ");
             var headers = cleanHeaders(x.headers || a.j.headers);

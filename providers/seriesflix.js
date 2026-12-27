@@ -165,7 +165,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
         const seStr = " S" + String(sNum).padStart(2, "0") + "E" + String(epNum).padStart(2, "0");
         const headers = { "User-Agent": UA, "Referer": watchUrl, "Origin": "https://nupload.top" };
         rows.push({
-          name: [meta.title, meta.year, "SeriesFlix"].filter(Boolean).join(" ") + seStr,
+          name: [meta.title, meta.year, "SeriesFlix"].filter(Boolean).join(" ") + seStr + " | HLS | Latino", // full-name: title details also in name
           description: "HLS \u2022 Latino",
           title: "HLS \u2022 Latino",
           url: streamUrl,

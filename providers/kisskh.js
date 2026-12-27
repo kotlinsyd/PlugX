@@ -142,7 +142,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
           var title = ["HLS", subtitles.length ? subtitles.length + " subs" : ""].filter(Boolean).join(" \u2022 ");
           var streamHeaders = { "User-Agent": UA, "Referer": BASE_URL + "/", "Origin": BASE_URL };
           var row = {
-            name: name,
+            name: name + " | " + title,
             description: title,
             title: title,
             url: url,

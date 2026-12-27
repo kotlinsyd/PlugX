@@ -194,7 +194,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
         const seStr = isTv ? " S" + String(sNum).padStart(2, "0") + "E" + String(epNum).padStart(2, "0") : "";
         const headers = { "User-Agent": UA, "Referer": origin + "/" };
         rows.push({
-          name: [meta.title || data.title || "Stream", meta.year || data.year || "", "Frembed", quality].filter(Boolean).join(" ") + seStr,
+          name: [meta.title || data.title || "Stream", meta.year || data.year || "", "Frembed", quality].filter(Boolean).join(" ") + seStr + " | " + ["HLS", srv.lang, "Uqload"].filter(Boolean).join(" | "),
           description: [quality, "HLS", srv.lang, "Uqload"].filter(Boolean).join(" \u2022 "),
           title: [quality, "HLS", srv.lang, "Uqload"].filter(Boolean).join(" \u2022 "),
           url: streamUrl,

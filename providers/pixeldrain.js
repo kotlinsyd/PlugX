@@ -282,13 +282,13 @@ function getStreams(tmdbId, mediaType, season, episode) {
                 if (ext) parts.push("🎞️ " + ext);
                 if (name) parts.push("ℹ️ " + cleanName(name));
                 var row = {
-                  name: (title + " " + (year || "") + " PixelDrain" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim(),
+                  name: (title + " " + (year || "") + " PixelDrain" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim() + [bytes > 0 ? humanSize(bytes) : "", ext, name ? cleanName(name) : ""].filter(Boolean).map(function (x) { return " | " + x; }).join(""), // full-name: size/ext/file also in name
                   url: dl,
                   headers: PLAYBACK_HEADERS
                 };
                 if (parts.length) row.title = parts.join("  |  ");
                 if (ql) row.quality = ql;
-                if (bytes > 0) row.size = bytes;
+                if (bytes > 0) row.size = humanSize(bytes); // formatted, never raw bytes
                 return row;
               });
             }));
@@ -312,13 +312,13 @@ function getStreams(tmdbId, mediaType, season, episode) {
                 var clean = cleanName(d.label);
                 if (clean) parts.push("ℹ️ " + clean);
                 var row = {
-                  name: (title + " " + (year || "") + " PixelDrain" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim(),
+                  name: (title + " " + (year || "") + " PixelDrain" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim() + [bytes > 0 ? humanSize(bytes) : "", clean].filter(Boolean).map(function (x) { return " | " + x; }).join(""), // full-name: size/file also in name
                   url: d.url,
                   headers: PLAYBACK_HEADERS
                 };
                 if (parts.length) row.title = parts.join("  |  ");
                 if (ql) row.quality = ql;
-                if (bytes > 0) row.size = bytes;
+                if (bytes > 0) row.size = humanSize(bytes); // formatted, never raw bytes
                 return row;
               });
             }));

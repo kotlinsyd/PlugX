@@ -360,7 +360,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
         if (lang) parts.push("🌐 " + lang);
         if (ext) parts.push("🎞️ " + ext);
         const row = {
-          name,
+          name: name + [lang, ext].filter(Boolean).map(function (x) { return " | " + x; }).join(""), // full-name: lang/ext also in name
           title: parts.join("  |  "),
           url: st.url,
           headers: st.headers || {}

@@ -106,7 +106,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
         const qm = url.match(/(2160p|1080p|720p|480p|360p)/);
         const q = qm ? qm[1] : "";
         const headers = { "User-Agent": UA };
-        out.push({ url: url, name: __houseName(meta, "Aflaam", q), title: [q, "MP4", "Arabic"].filter(Boolean).join(" \u2022 "), quality: q || "MP4", type: "mp4", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "aflaam" });
+        out.push({ url: url, name: __houseName(meta, "Aflaam", q) + " | Arabic | MP4", title: [q, "MP4", "Arabic"].filter(Boolean).join(" \u2022 "), quality: q || "MP4", type: "mp4", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "aflaam" });
       }
     }
     const rank = { "2160p": 5, "1080p": 4, "720p": 3, "480p": 2, "360p": 1 };

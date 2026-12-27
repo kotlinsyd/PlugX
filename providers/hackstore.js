@@ -725,8 +725,10 @@ function processEmbed(embed, tmdb) {
       if (q) parts.push("📺 " + q);
       if (lang) parts.push("🌐 " + lang);
       if (ext) parts.push("🎞️ " + ext);
+      // Full details in name too (Nuvio shows name, hides title).
+      const fullName = [name, lang, ext].filter(Boolean).join(" | ");
       const row = {
-        name,
+        name: fullName,
         title: parts.join("  |  "),
         url: result.url,
         headers: result.headers || {}

@@ -362,8 +362,9 @@ function formatCholeCard(opt) {
     qualitySlug = "480p";
   var houseName = [(opt.title || "Unknown"), opt.year || "", seasonEp ? seasonEp.replace(" \u2022 ", "") : "", "VegaMovies", qualitySlug].filter(Boolean).join(" ");
   var houseTitle = [qualitySlug, size && size !== "Direct" ? size : "", uniqueLangs.join(" "), filename].filter(Boolean).join(" | ");
+  var nameDetails = [size && size !== "Direct" ? size : "", uniqueLangs.join(" ").replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s+/g, " ").trim(), filename].filter(Boolean).join(" | ");
   return {
-    name: houseName,
+    name: houseName + (nameDetails ? " | " + nameDetails : ""),
     description: houseTitle,
     title: houseTitle,
     quality: qualitySlug,

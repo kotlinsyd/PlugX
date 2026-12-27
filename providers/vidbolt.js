@@ -73,7 +73,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
       parts.push("🎞️ M3U8");
       parts.push("ℹ️ " + (j.stream.server || "orion"));
       var row = {
-        name: ql ? "VidBolt " + ql : "VidBolt",
+        name: (ql ? "VidBolt " + ql : "VidBolt") + " | English + Hindi | M3U8 | " + (j.stream.server || "orion"),
         title: parts.join("  |  "),
         url: s.url,
         language: "English + Hindi",

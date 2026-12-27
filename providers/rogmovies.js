@@ -253,7 +253,11 @@ function formatCholeCard(opt) {
   });
   var size = opt.size ? String(opt.size).replace(/([0-9.]+)\s*([GM]B)/i, "$1 $2").toUpperCase() : "";
   var se = opt.season && opt.episode ? " S" + String(opt.season).padStart(2, "0") + "E" + String(opt.episode).padStart(2, "0") : "";
-  var name = [opt.title || "Video", opt.year || "", "RogMovies", q].filter(Boolean).join(" ") + se;
+  var extM = String(opt.url || "").match(/\.(mkv|mp4|m3u8|webm)(?:[?#]|$)/i);
+  var fileInfo = String(opt.filename || "").replace(/\s+/g, " ").trim();
+  // full-name: lang/size/ext/server/file heading also in name (Nuvio hides title)
+  var name = [opt.title || "Video", opt.year || "", "RogMovies", q].filter(Boolean).join(" ") + se
+    + [langs.join("/"), size, extM ? extM[1].toUpperCase() : "", opt.server || "", fileInfo].filter(Boolean).map(function (x) { return " | " + x; }).join("");
   var title = [q, langs.join("/"), size, opt.server || ""].filter(Boolean).join(" \u2022 ");
   return { name: name, description: title, title: title, quality: q || "Unknown", size: size || undefined };
 }

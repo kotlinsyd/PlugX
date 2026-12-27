@@ -153,13 +153,13 @@ function houseRow(s, cleanTitle, year) {
   if (bytes > 0) parts.push("💾 " + humanSize(bytes));
   parts.push("ℹ️ " + s.name);
   const row = {
-    name: (cleanTitle + " " + (year || "") + " MoviesDrive" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim(),
+    name: (cleanTitle + " " + (year || "") + " MoviesDrive" + (ql ? " " + ql : "")).replace(/\s+/g, " ").trim() + (bytes > 0 ? " | " + humanSize(bytes) : "") + " | " + s.name,
     title: parts.join("  |  "),
     url: s.url,
     provider: "moviesdrive"
   };
   if (ql) row.quality = ql;
-  if (bytes > 0) row.size = bytes;
+  if (bytes > 0) row.size = humanSize(bytes);
   return row;
 }
 function extractMdrive(url) {

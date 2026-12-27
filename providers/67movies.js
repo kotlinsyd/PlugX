@@ -236,6 +236,8 @@ function makeRow(label, quality, codec, type, url, subtitles) {
     ? " S" + String(__meta.sea).padStart(2, "0") + "E" + String(__meta.ep).padStart(2, "0") : "";
   var name = [__meta.title || "Stream", __meta.year || "", "67Movies", quality || ""]
     .filter(Boolean).join(" ") + seStr;
+  var nameDetails = [kind, label, codec ? String(codec).toUpperCase() : ""].filter(Boolean);
+  if (nameDetails.length) name += " | " + nameDetails.join(" | ");
   var title = [quality, kind, label, codec ? String(codec).toUpperCase() : ""]
     .filter(Boolean).join(" \u2022 ");
   var row = {

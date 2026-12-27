@@ -126,7 +126,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     let url = vm[1] || vm[0];
     url = url.replace(/&amp;/g, "&");
     const headers = { "User-Agent": UA, "Referer": gateway };
-    return [{ url: url, name: __houseName(meta, "ArabSeed", ""), title: "MP4 \u2022 Arabic", quality: "MP4", type: "mp4", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "arabseed" }];
+    return [{ url: url, name: __houseName(meta, "ArabSeed", "") + " | Arabic | MP4", title: "MP4 \u2022 Arabic", quality: "MP4", type: "mp4", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "arabseed" }];
   } catch (e) {
     console.log("[ArabSeed] Error: " + (e && e.message));
     return [];

@@ -775,7 +775,7 @@ function houseRow(tmdbInfo, plugName, lang, url, rawQuality, headers) {
   const ext = houseExtFromUrl(url);
   const t = (tmdbInfo && tmdbInfo.title) || "";
   const y = (tmdbInfo && tmdbInfo.year) || "";
-  const name = (t + " " + y + " " + plugName + (q ? " " + q : "")).replace(/\s+/g, " ").trim();
+  const name = (t + " " + y + " " + plugName + (q ? " " + q : "")).replace(/\s+/g, " ").trim() + ([lang, ext].filter(Boolean).length ? " | " + [lang, ext].filter(Boolean).join(" | ") : "");
   const parts = [];
   if (q) parts.push("📺 " + q);
   if (lang) parts.push("🌐 " + lang);

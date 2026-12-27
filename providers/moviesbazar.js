@@ -144,7 +144,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
                 parts.push("\uD83C\uDF9E\uFE0F " + ext);
                 if (label) parts.push("\u2139\uFE0F " + label);
                 var row = {
-                  name: (title + " " + (year || "") + " MoviesBazar").replace(/\s+/g, " ").trim(),
+                  name: (title + " " + (year || "") + " MoviesBazar").replace(/\s+/g, " ").trim() + " | " + [lang, ext, label].filter(Boolean).join(" | "),
                   title: parts.join("  |  "),
                   url: c.url,
                   headers: PLAYBACK_HEADERS

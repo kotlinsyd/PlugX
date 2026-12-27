@@ -400,7 +400,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     function addRow(url, title, quality, headers) {
       if (!url || url.indexOf("http") !== 0 || seen[url]) return;
       seen[url] = true;
-      var row = { url: url, name: rowName, title: title, language: "Chinese", headers: headers };
+      var row = { url: url, name: rowName + (title ? " | " + title.replace(/[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?|\u2139\uFE0F?/g, "").replace(/\s+/g, " ").trim() : ""), title: title, language: "Chinese", headers: headers };
       if (quality) row.quality = quality;
       out.push(row);
     }

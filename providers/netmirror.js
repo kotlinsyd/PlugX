@@ -454,7 +454,7 @@ function fetchMobileContent(platformKey, platform, title, mediaType, season, epi
           const q = normQuality(quality);
           const ext = extOf(streamUrl, "m3u8");
           streams.push({
-            name: houseName(title, year, "NetMirror", q),
+            name: houseName(title, year, "NetMirror", q) + (ext ? " | " + ext : ""), // full-name: ext also in name (Nuvio hides title)
             title: houseTitle([q ? `📺 ${q}` : null, ext ? `🎞️ ${ext}` : null]),
             url: streamUrl,
             quality: q || undefined,

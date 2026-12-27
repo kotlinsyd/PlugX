@@ -116,7 +116,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
         const headers = { "User-Agent": UA, "Referer": playerUrl };
         const q = await __measuredQuality(url, headers);
         if (q === null) continue;
-        out.push({ url: url, name: __houseName(meta, "UAFlix", q), title: [q, "HLS", "Ukrainian"].filter(Boolean).join(" \u2022 "), quality: q || "HLS", type: "m3u8", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "uaflix" });
+        out.push({ url: url, name: __houseName(meta, "UAFlix", q) + " | HLS | Ukrainian", title: [q, "HLS", "Ukrainian"].filter(Boolean).join(" \u2022 "), quality: q || "HLS", type: "m3u8", headers: headers, behaviorHints: { proxyHeaders: { request: headers } }, provider: "uaflix" });
       } catch (e) { continue; }
     }
     return out;

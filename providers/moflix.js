@@ -313,7 +313,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
       var quality = s.quality || "";
       if (isHls) quality = (await measureQuality(s.url, s.headers)) || quality;
       var lang = s.lang === "de" ? "Deutsch" : (s.lang || "");
-      var name = [meta.title, meta.year || "", "Moflix", quality].filter(Boolean).join(" ") + seStr;
+      var name = [meta.title, meta.year || "", "Moflix", quality].filter(Boolean).join(" ") + seStr + " | " + [isHls ? "HLS" : "MP4", lang, s.host].filter(Boolean).join(" | ");
       var title = [quality, isHls ? "HLS" : "MP4", lang, s.host].filter(Boolean).join(" • ");
       return {
         name: name,

@@ -216,7 +216,7 @@ function getStreams(tmdbId, mediaType = "movie", seasonNum = null, episodeNum = 
       // built with lang=en, so 🌐 is English; the master playlist is
       // M3U8. No size or filename is known.
       const nuvioStreams = [{
-        name: `${title} ${year || ""} Vixsrc`.replace(/\s+/g, " ").trim(),
+        name: `${title} ${year || ""} Vixsrc`.replace(/\s+/g, " ").trim() + " | English | M3U8",
         title: "🌐 English  |  🎞️ M3U8",
         url: masterPlaylistUrl,
         language: "English",

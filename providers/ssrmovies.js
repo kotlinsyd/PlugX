@@ -191,6 +191,8 @@ async function getStreams(tmdbId, mediaType, season, episode){
       var name=[meta.title,meta.year||"","SSRmovies",r.quality].filter(Boolean).join(" ")+seStr;
       var extM=r.fileName.match(/\.(mkv|mp4|avi)$/i);
       var title=[r.quality,"Hindi",r.size,extM?extM[1].toUpperCase():"",r.fileName].filter(Boolean).join(" \u2022 ");
+      var nameDetails=["Hindi",r.size?r.size.replace(/([0-9.]+)\s*(GB|MB)/i,"$1 $2").toUpperCase():"",extM?extM[1].toUpperCase():"",r.fileName].filter(Boolean).join(" | ");
+      if(nameDetails) name=name+" | "+nameDetails;
       rows.push({
         name:name, title:title, description:title, url:r.url, quality:r.quality,
         headers:{"User-Agent":UA},

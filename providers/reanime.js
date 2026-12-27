@@ -675,12 +675,13 @@ function getStreams(tmdbId, mediaType = "tv", season = null, episode = null) {
                 const q = normQuality(directDl.quality || "1080p");
                 const sizeBytes = parseSize(directDl.size);
                 const sizeText = directDl.size && directDl.size !== "Unknown" ? directDl.size : null;
+                const sizeFmt = sizeText ? sizeText.replace(/([0-9.]+)\s*([KMG]B)/i, "$1 $2").toUpperCase() : null; // "3.0 GB" form, never raw bytes
                 return {
-                  name: houseName(displayTitle, searchYear, "Reanime", q) + " [" + langUpper + "] " + serverName,
+                  name: houseName(displayTitle, searchYear, "Reanime", q) + " [" + langUpper + "] " + serverName + (sizeFmt ? " | " + sizeFmt : "") + " | MKV", // full-name: size/ext also in name
                   title: houseTitle([q ? "📺 " + q : null, "🌐 " + langUpper, sizeText ? "💾 " + sizeText : null, "🎞️ MKV"]),
                   url: directDl.url,
                   quality: q || undefined,
-                  size: sizeBytes != null ? sizeBytes : undefined,
+                  size: sizeFmt || undefined, // formatted string, never raw bytes
                   language: langUpper,
                   headers: directDl.headers,
                   provider: "reanime",

@@ -175,8 +175,8 @@ function getStreams(tmdbId, mediaType = "movie", season = 1, episode = 1) {
       } catch (_) {}
       const titleStr = meta.title || "Stream";
       const seStr = isTv ? " S" + String(sNum).padStart(2, "0") + "E" + String(epNum).padStart(2, "0") : "";
-      const name = [titleStr, meta.year || "", "Flixtrz", quality].filter(Boolean).join(" ") + seStr;
       const serverLabel = data.sourceLabel || "";
+      const name = [titleStr, meta.year || "", "Flixtrz", quality].filter(Boolean).join(" ") + seStr + " | " + ["HLS", serverLabel].filter(Boolean).join(" | ");
       const title = [quality, "HLS", serverLabel].filter(Boolean).join(" \u2022 ");
       const streamHeaders = {
         "User-Agent": HEADERS["User-Agent"],

@@ -297,7 +297,7 @@ function qualityLabel(q) {
 function houseRow(v) {
   var q = qualityLabel(v.quality);
   return {
-    name: "Mapple " + q,
+    name: "Mapple " + q + " | M3U8 | " + v.server,
     title: "📺 " + q + "  |  🎞️ M3U8  |  ℹ️ " + v.server,
     url: v.url,
     quality: q,

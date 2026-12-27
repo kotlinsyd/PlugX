@@ -403,7 +403,7 @@ function expandPlaylist(playlistUrl, headers, subtitles, title) {
         const resolvedUrl = parsed[i].url;
         const q = parsed[i].height ? qualityLabel(String(parsed[i].height)) : "Auto";
         variants.push({
-          name: "7Movies - " + q,
+          name: "7Movies - " + q + (title ? " | " + title : "") + " | M3U8",
           title,
           url: resolvedUrl,
           quality: q,
@@ -423,7 +423,7 @@ function expandPlaylist(playlistUrl, headers, subtitles, title) {
     } catch (e) {
       return [
         {
-          name: "7Movies - Auto",
+          name: "7Movies - Auto" + (title ? " | " + title : "") + " | M3U8",
           title,
           url: playlistUrl,
           quality: "Auto",
@@ -487,6 +487,15 @@ function selectDownloadRows(rows, maxCount) {
       byQuality.set(q, r);
   }
   return Array.from(byQuality.entries()).sort((a, b) => qualityRank(b[0]) - qualityRank(a[0])).slice(0, limit).map((entry) => ({ quality: entry[0], row: entry[1] }));
+}
+function formatSizeText(size) {
+  if (typeof size === "number" && size > 0) {
+    if (size >= 1024 * 1024 * 1024) return (size / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+    if (size >= 1024 * 1024) return (size / (1024 * 1024)).toFixed(0) + " MB";
+    return size + " B";
+  }
+  if (typeof size === "string" && size.trim()) return size.trim();
+  return "";
 }
 function fileContainerLabel(filename) {
   const s = String(filename || "").toLowerCase();
@@ -568,8 +577,12 @@ function fetch7MoviesDownloadsFallback(cleanId, normType, season, episode) {
       if (!/^https?:\/\//i.test(resolvedUrl))
         continue;
       const ext = fileContainerLabel(row.file);
+      const sizeText = formatSizeText(row.size != null && row.size !== "" ? row.size : row.bytes);
+      const langText = Array.isArray(row.languages) && row.languages.length ? row.languages.join("/") : "";
+      const fileText = typeof row.file === "string" ? row.file : "";
+      const nameDetails = [titlePrefix, langText, sizeText, ext, fileText].filter(Boolean);
       const streamObj = {
-        name: "7Movies Direct - " + q,
+        name: "7Movies Direct - " + q + (nameDetails.length ? " | " + nameDetails.join(" | ") : ""),
         title: titlePrefix + " - " + q + " " + ext + (row.size ? " (" + row.size + ")" : ""),
         url: resolvedUrl,
         quality: q,
@@ -582,8 +595,8 @@ function fetch7MoviesDownloadsFallback(cleanId, normType, season, episode) {
         },
         subtitles: []
       };
-      if (row.size)
-        streamObj.size = row.size;
+      if (sizeText)
+        streamObj.size = sizeText;
       streams.push(streamObj);
     }
     return { streams, uncertain };
@@ -652,7 +665,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
           const q = qualityLabel(key);
           const headers = playbackHeaders(qd, stream);
           streams.push({
-            name: "7Movies - " + q,
+            name: "7Movies - " + q + " | " + title + (qd.type ? " | " + String(qd.type).toUpperCase() : ""),
             title: title + " - " + q + (qd.type ? " " + String(qd.type).toUpperCase() : ""),
             url: qd.url,
             quality: q,

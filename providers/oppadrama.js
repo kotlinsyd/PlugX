@@ -183,7 +183,7 @@ async function getStreams(tmdbId, mediaType = "movie", season = 1, episode = 1) 
       seen.add(f.url);
       let quality = f.quality || "";
       if (!quality && f.isHls) quality = await measuredQuality(f.url, f.headers);
-      const name = [meta.title, meta.year || "", "Oppadrama", quality].filter(Boolean).join(" ") + seStr;
+      const name = [meta.title, meta.year || "", "Oppadrama", quality].filter(Boolean).join(" ") + seStr + " | " + [f.isHls ? "HLS" : "MP4", "Sub Indo", f.server].filter(Boolean).join(" | "); // full-name: title details also in name
       const title = [quality, f.isHls ? "HLS" : "MP4", "Sub Indo", f.server].filter(Boolean).join(" • ");
       rows.push({
         name, description: title, title, url: f.url,

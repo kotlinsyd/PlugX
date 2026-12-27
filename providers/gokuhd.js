@@ -254,6 +254,12 @@ function formatCholeCard(opt) {
   var size = opt.size ? String(opt.size).replace(/([0-9.]+)\s*([GM]B)/i, "$1 $2").toUpperCase() : "";
   var se = opt.season && opt.episode ? " S" + String(opt.season).padStart(2, "0") + "E" + String(opt.episode).padStart(2, "0") : "";
   var name = [opt.title || "Video", opt.year || "", "GokuHD", q].filter(Boolean).join(" ") + se;
+  // Full details in name too (Nuvio shows name, hides title).
+  var nameParts = [name];
+  if (langs.length) nameParts.push(langs.join("/"));
+  if (size) nameParts.push(size);
+  if (opt.server) nameParts.push(opt.server);
+  name = nameParts.join(" | ");
   var title = [q, langs.join("/"), size, opt.server || ""].filter(Boolean).join(" \u2022 ");
   return { name: name, description: title, title: title, quality: q || "Unknown", size: size || undefined };
 }

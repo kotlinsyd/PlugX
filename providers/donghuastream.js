@@ -383,7 +383,9 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     function addRow(url, title, quality, headers) {
       if (!url || url.indexOf("http") !== 0 || seen[url]) return;
       seen[url] = true;
-      var row = { url: url, name: rowName, title: title, language: "Chinese", headers: headers };
+      // Full details in name too (Nuvio shows name, hides title); strip emoji.
+      var nameDetails = String(title || "").replace(/[\uD800-\uDFFF\uFE0F]/g, "").replace(/\s+/g, " ").replace(/\s*\|\s*/g, " | ").trim();
+      var row = { url: url, name: nameDetails ? rowName + " | " + nameDetails : rowName, title: title, language: "Chinese", headers: headers };
       if (quality) row.quality = quality;
       out.push(row);
     }
