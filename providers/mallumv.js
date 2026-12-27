@@ -5,7 +5,7 @@
 //   GET https://api.themoviedb.org/3/movie/<tmdbId>?api_key=<public key>
 //       -> title + year (TMDB key below is the public community key
 //          from the kit's 4khdhub.js example — Tapframe's public key)
-//   GET https://mallumv.study/search.php?q=<title>
+//   GET https://mallumv.study/search/<title>
 //       -> movie page link  movie/<id>/<slug>.xhtml  (title+year matched)
 //   GET movie page -> /internal/<n>/<id>/<file>.xhtml links (one per
 //       quality: 480p / 720p / 1080p / 4K, label carries size)
@@ -164,7 +164,7 @@ function getStreams(tmdbId, mediaType, season, episode) {
       var title = d.title;
       var year = d.release_date ? parseInt(String(d.release_date).slice(0, 4), 10) : 0;
       var want = norm(title);
-      return fetchText(BASE + "/search.php?q=" + encodeURIComponent(title)).then(function (html) {
+      return fetchText(BASE + "/search/" + encodeURIComponent(title)).then(function (html) {
         if (!html) return [];
         var $ = require("cheerio").load(html);
         var pageUrl = null;

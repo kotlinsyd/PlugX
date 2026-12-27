@@ -1,10 +1,10 @@
 // SSRmovies PlugX plug — authored by Kotlinsyd (2026-12-16)
-// Chain: site7.ssrmovies.page search -> post -> LinksZilla view -> HubCloud drive
+// Chain: site9.ssrmovies.page search -> post -> LinksZilla view -> HubCloud drive
 //        -> hubcloud.php generate page -> PixelServer redirect -> direct Google-hosted file.
 // Title+year guard on the post, SxxExx heading guard for TV episodes. No setTimeout reliance.
 function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 
-var BASE = "https://site7.ssrmovies.page";
+var BASE = "https://site9.ssrmovies.page";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36";
 var TMDB_KEYS = ["1865f43a0549ca50d341dd9ab8b29f49","439c478a771f35c05022f9feabcca01c","8265bd1679663a7ea12ac168da84d2e8"];
 
@@ -75,7 +75,7 @@ function scorePost(postTitle, meta, isTv, season){
   return score;
 }
 function parseSearch(html){
-  var out=[], seen={}, re=/<a[^>]+href="(https:\/\/site7\.ssrmovies\.page\/[^"]+)"[^>]*title="([^"]+)"/g, m;
+  var out=[], seen={}, re=/<a[^>]+href="(https:\/\/site9\.ssrmovies\.page\/[^"]+)"[^>]*title="([^"]+)"/g, m;
   while((m=re.exec(html))!==null){
     var url=m[1], title=decodeEntities(m[2]);
     if(seen[url]) continue; seen[url]=1;

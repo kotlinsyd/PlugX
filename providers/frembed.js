@@ -5,7 +5,7 @@
 // PlugX adaptation: Kotlinsyd. Original author credit: yorik100.
 function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 
-const BASE_URL = "https://frembed.cv";
+const BASE_URL = "https://frembed.blog";
 const TMDB_API_KEYS = [
   "1865f43a0549ca50d341dd9ab8b29f49",
   "439c478a771f35c05022f9feabcca01c",

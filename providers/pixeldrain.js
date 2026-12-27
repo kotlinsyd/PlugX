@@ -41,7 +41,7 @@
 
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c"; // public community key, also used by the 4KHDHub/MalluMV plugs
 var SEARCH_API = "https://search.pingora.fyi/collections/post/documents/search";
-var SITE = "https://new18.hdhub4u.cl"; // audit 2026-12-16: site moved new15 -> new18
+var SITE = "https://new19.hdhub4u.cl"; // audit 2026-12-27: site moved new18 -> new19 (new18 redirects to new19)
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 var FETCH_HEADERS = { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" };
 var SEARCH_HEADERS = { "User-Agent": UA, "Accept": "application/json", "Referer": SITE + "/search.html", "Origin": SITE };

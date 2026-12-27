@@ -1,8 +1,8 @@
-// KickAssAnime (kaa.lt) — anime SUB (ja-JP) + DUB (en-US), HLS up to 1080p.
+// KickAssAnime (kaa.al) — anime SUB (ja-JP) + DUB (en-US), HLS up to 1080p.
 // PlugX plug by Kotlinsyd, written against the site's public JSON API.
 function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 
-const BASE_URL = "https://kaa.lt";
+const BASE_URL = "https://kaa.al";
 const TMDB_API_KEYS = [
   "1865f43a0549ca50d341dd9ab8b29f49",
   "439c478a771f35c05022f9feabcca01c",

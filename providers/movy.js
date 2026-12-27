@@ -393,7 +393,7 @@ var require_hls_master_playlist_parser = __commonJS({
 // src/movy/index.js
 var BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 var MEDIA_UA = "okhttp/4.12.0";
-var SITE = "https://www.movy.sx";
+var SITE = "https://www.movy.sc";
 var API = "https://api.wecollege.net";
 var TMDB_META_API = "https://db.wecollege.net/3";
 var SUBS_API = "https://subtitles.vidy.st/search";

@@ -1,8 +1,8 @@
-// Sokuja (x6.sokuja.uk) — Indonesian-subtitled anime. PlugX plug by Kotlinsyd;
+// Sokuja (x7.sokuja.uk) — Indonesian-subtitled anime. PlugX plug by Kotlinsyd;
 // site API chain noted from ExtremeBoyGG/nonton-indo (CloudStream) Sokuja provider.
 function __timeoutSignal(ms){try{if(typeof AbortSignal!=="undefined"&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}return undefined;}
 
-const BASE_URL = "https://x6.sokuja.uk";
+const BASE_URL = "https://x7.sokuja.uk";
 const TMDB_API_KEYS = [
   "1865f43a0549ca50d341dd9ab8b29f49",
   "439c478a771f35c05022f9feabcca01c",

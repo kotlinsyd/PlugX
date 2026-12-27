@@ -33,7 +33,7 @@ async function __measuredQuality(url, headers) {
 function __houseName(meta, plug, quality) {
   return [meta.title, meta.year || "", plug, quality || ""].filter(Boolean).join(" ");
 }
-// JetFilmizle (jetfilmizle.eu) — Turkish catalogue, Turkish dub/sub HLS.
+// JetFilmizle (jetfilmizle.uk) — Turkish catalogue, Turkish dub/sub HLS.
 // Chain re-mapped 2026-12-16 (site moved .net -> .eu, player changed):
 // TMDB title (EN+TR) -> direct /film/<slug> page (IMDb id on the page must
 // match TMDB's, wrong-title guard) -> session cookie from the page ->
@@ -44,7 +44,7 @@ function __houseName(meta, plug, quality) {
 // Public community TMDB key (same as the 4KHDHub/MalluMV plugs).
 const TMDB_KEY = "439c478a771f35c05022f9feabcca01c";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36";
-const BASE = "https://jetfilmizle.eu";
+const BASE = "https://jetfilmizle.uk";
 
 function titleToSlug(t) {
   return (t || "").toLowerCase()

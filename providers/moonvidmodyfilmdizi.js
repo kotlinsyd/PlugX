@@ -54,7 +54,7 @@ async function getStreams(tmdbId, mediaType, season, episode) {
                     language: "Turkish",
                     headers: {
                         'Referer': 'https://ha.vixolity.com/',
-                        'User-Agent': 'Mozilla/5.0'
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36' // audit 2026-12-27: bare 'Mozilla/5.0' UA gets Cloudflare 403 on ha.vixolity.com; full UA serves 206 HLS
                     }
                 }];
             }

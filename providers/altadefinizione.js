@@ -1,6 +1,6 @@
 // Altadefinizione — Italian movies & series (ITA dub) from
-// altadefinizionex.press (moved from .stream, 2026-12-16:
-// .stream now redirects to .press), resolved on-device. PlugX v1.0.1.
+// alta.altadefinizionex.bid (moved from .press, 2026-12-27:
+// .press now redirects to alta.altadefinizionex.bid), resolved on-device.
 // The site (and its sister shells Guardaserie / Il Genio dello
 // Streaming) is a thin catalogue: every title page points at one
 // player host, v.vidxgo.co, and the embed URL is a pure function
@@ -39,7 +39,7 @@
 // house rule); the language is Italian, per the source's own
 // ITA marking. No size is known, so none is shown.
 
-var SITE = "https://altadefinizionex.press";
+var SITE = "https://alta.altadefinizionex.bid";
 var VX = "https://v.vidxgo.co";
 var VIX = "https://vixsrc.to";
 var TMDB_KEY = "439c478a771f35c05022f9feabcca01c";

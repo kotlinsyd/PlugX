@@ -75,7 +75,7 @@ var import_cheerio_without_node_native2 = __toESM(require("cheerio-without-node-
 if (!import_cheerio_without_node_native2.default || !import_cheerio_without_node_native2.default.load) import_cheerio_without_node_native2 = { default: require("cheerio-without-node-native") };
 
 // src/moviesdrive/constants.js
-var MAIN_URL = "https://new6.moviesdrive.cyou"; // audit 2026-12-16: fallback domain moved (domains.json)
+var MAIN_URL = "https://new7.moviesdrive.cyou"; // audit 2026-12-16: fallback domain moved (domains.json)
 var DOMAINS_URL = "https://raw.githubusercontent.com/phisher98/TVVVV/refs/heads/main/domains.json";
 var HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",

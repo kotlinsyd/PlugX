@@ -200,7 +200,7 @@ function bypass(mainUrl) {
       return cookieValue;
     if (cookieFailTimestamp && Date.now() - cookieFailTimestamp < COOKIE_FAIL_TTL)
       return "";
-    const base = String(mainUrl || "https://net89.cc").replace(/\/$/, "");
+    const base = String(mainUrl || "https://net90.cc").replace(/\/$/, "");
     const homeUrl = `${base}/mobile/home?app=1`;
     const appHeaders = {
       "User-Agent": APP_USER_AGENT,
@@ -216,7 +216,7 @@ function bypass(mainUrl) {
       const addhash = (_a = homeHtml.match(/data-addhash\s*=\s*["']([^"']+)["']/i)) == null ? void 0 : _a[1];
       if (!addhash)
         throw new Error("NetMirror mobile home did not provide data-addhash");
-      const userverUrl = `https://userver.net89.cc/?hee5=${encodeURIComponent(addhash)}&a=y&t=${Math.random()}`;
+      const userverUrl = `https://userver.net90.cc/?hee5=${encodeURIComponent(addhash)}&a=y&t=${Math.random()}`;
       const userverResponse = yield request(userverUrl, { headers: appHeaders });
       yield userverResponse.text();
       const verifyUrl = `${base}/mobile/verify2.php`;
@@ -353,7 +353,7 @@ function fetchFromPlatform(platformKey, title, mediaType, season, episode, year)
 function fetchMobileContent(platformKey, platform, title, mediaType, season, episode, year) {
   return __async(this, null, function* () {
     var _a, _b;
-    const base = "https://net89.cc";
+    const base = "https://net90.cc";
     const cookie = yield bypass(base);
     const settings = globalThis.SCRAPER_SETTINGS || {};
     const cookies = [];

@@ -97,7 +97,7 @@ if (typeof AbortSignal !== "undefined" && !AbortSignal.timeout) {
 var TMDB_API_KEY = "1865f43a0549ca50d341dd9ab8b29f49";
 var TMDB_BASE_URL = "https://api.tmdb.org/3";
 var DOMAINS_URL = "https://cdn.jsdelivr.net/gh/phisher98/TVVVV@main/domains.json";
-var MAIN_URL = "https://rogmovies.boats";
+var MAIN_URL = "https://rogmovies.hair";
 var DOMAIN_CACHE_TTL = 4 * 60 * 60 * 1e3;
 var domainCacheTimestamp = 0;
 var HEADERS = {
@@ -124,7 +124,7 @@ function fetchAndUpdateDomain() {
               throw new Error("unreachable");
             MAIN_URL = candidate;
           } catch (_) {
-            MAIN_URL = "https://rogmovies.boats";
+            MAIN_URL = "https://rogmovies.hair";
           }
           HEADERS.Referer = `${MAIN_URL}/`;
           domainCacheTimestamp = now;

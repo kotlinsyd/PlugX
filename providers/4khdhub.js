@@ -1,7 +1,7 @@
 const cheerio = require('cheerio-without-node-native');
 
 // Constants
-const BASE_URL = 'https://4khdhub.fans';
+const BASE_URL = 'https://4khdhub.lol';
 const TMDB_API_KEY = '439c478a771f35c05022f9feabcca01c';
 
 // Polyfills & Helpers

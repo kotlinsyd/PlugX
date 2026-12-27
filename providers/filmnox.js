@@ -1,4 +1,4 @@
-// FilmNox (filmnox.com) — Hindi/Bollywood download-index site.
+// FilmNox (filmnox.com -> filmynax.top since 2026-12-27 audit) — Hindi/Bollywood download-index site.
 // Chain: TMDB title/year -> DLE GET search -> post page -> go_link short link
 // -> linkmake.in/view page -> filesdl.in/cloud pages -> "Direct Download"
 // fffast.filesdl.in/zdownload.php link (Google Drive backend, byte-verified
@@ -10,7 +10,7 @@
 // are returned.
 const TMDB_KEY = "439c478a771f35c05022f9feabcca01c";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-const BASE = "https://filmnox.com";
+const BASE = "https://filmynax.top"; // audit 2026-12-27: filmnox.com 301s to filmynax.top homepage (path dropped); search works on new base
 
 async function tmdbMeta(tmdbId, mediaType) {
   try {
@@ -187,31 +187,58 @@ async function streamsForPost(best, cheerio, meta) {
     const lhtml = await lres.text();
     const $l = cheerio.load(lhtml);
     const cloudLinks = [];
-    $l("a[href*=\"filesdl.in/cloud/\"]").each(function (_, el) {
+    $l("a[href*=\"filesdl.in/cloud/\"], a[href*=\"filesdl.top/cloud/\"]").each(function (_, el) {
       const h = $l(el).attr("href");
       if (h && cloudLinks.indexOf(h) === -1) cloudLinks.push(h);
     });
     if (!cloudLinks.length) { console.log("[FilmNox] no filesdl cloud links"); return []; }
-    // 4. Each cloud page -> fffast direct-download link only.
-    const out = [];
-    for (const cl of cloudLinks) {
+    // 4. Each cloud page -> direct-download link only.
+    // Audit 2026-12-27: the old fffast.filesdl.in/zdownload.php button is
+    // gone; the cloud page (now new*.filesdl.top) carries a "Fast Cloud
+    // Direct" button to fast_r2_dl.filesdl.in/fast_downalod_page.php?id=..
+    // whose POST form (id + action=download) 303s to a direct r2.dev file
+    // (206 + EBML verified on Dangal). HubCloud/GDFlix/PixelDrain mirrors
+    // on the same page stay deliberately skipped (duplicate backends).
+    const perCloud = await Promise.all(cloudLinks.map(async function (cl) {
+      const rows = [];
       try {
         const cres = await fetch(cl, { headers: { "User-Agent": UA, "Referer": lres.url } });
-        if (!cres.ok) continue;
+        if (!cres.ok) return rows;
         const chtml = await cres.text();
         const $c = cheerio.load(chtml);
         let fname = "";
         $c("div.title").each(function (_, el) { if (!fname) fname = $c(el).text().trim(); });
         let size = "";
         $c("div.info").each(function (_, el) { const t = $c(el).text(); if (!size && t.indexOf("Size:") !== -1) size = t.replace("Size:", "").trim(); });
+        // Legacy direct button, if it ever returns.
         $c("a[href*=\"fffast.filesdl.in/zdownload.php\"]").each(function (_, el) {
           const href = $c(el).attr("href");
-          if (!href) return;
-          out.push(houseRow(meta, fname, size, href));
+          if (href) rows.push(houseRow(meta, fname, size, href));
         });
-      } catch (e) { continue; }
-    }
-    return out;
+        if (rows.length) return rows;
+        let fastPage = null;
+        $c("a[href*=\"fast_downalod_page.php\"]").each(function (_, el) {
+          if (!fastPage) fastPage = $c(el).attr("href");
+        });
+        if (!fastPage) return rows;
+        const idm = fastPage.match(/[?&]id=([^&]+)/);
+        if (!idm) return rows;
+        const pres2 = await fetch(fastPage, {
+          method: "POST",
+          redirect: "manual",
+          headers: { "User-Agent": UA, "Referer": fastPage, "Content-Type": "application/x-www-form-urlencoded" },
+          body: "id=" + encodeURIComponent(idm[1]) + "&action=download"
+        });
+        const loc = pres2.headers.get("location");
+        if (!loc || !/^https:\/\//i.test(loc)) return rows;
+        if (!fname) {
+          try { fname = decodeURIComponent(loc.split("/").pop().split("?")[0]); } catch (e) {}
+        }
+        rows.push(houseRow(meta, fname, size, loc));
+      } catch (e) { /* one dead cloud link must not kill the rest */ }
+      return rows;
+    }));
+    return perCloud.reduce(function (a, r) { return a.concat(r); }, []);
 }
 
 if (typeof module !== "undefined" && module.exports) { module.exports = { getStreams }; }
